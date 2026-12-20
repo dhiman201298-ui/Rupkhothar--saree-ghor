@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#70243A">
+<title>Rupkhothar Saree Ghor</title>
+<style>
+:root{--maroon:#70243A;--gold:#D9B66F;--bg:#f7f3f0;--ink:#2d2527}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--maroon);color:white;padding:22px 16px;text-align:center;border-bottom:4px solid var(--gold)}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#f3dfb5}
+main{max-width:900px;margin:20px auto;padding:0 14px}
+.panel{background:white;border:1px solid #eadfda;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 3px 12px #3b18200c}
+h2{font-size:20px;margin:0 0 14px;color:var(--maroon)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:650;font-size:15px;cursor:pointer}
+.primary{background:var(--maroon);color:white}.secondary{background:#f4e8d0;color:#55351d}.danger{background:#fce8e8;color:#8d2020}
+.tilegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:#fff;border:1px solid #eadfda;border-radius:12px;padding:16px 10px;text-align:center;color:var(--maroon);font-weight:700}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}.full{grid-column:1/-1}
+label{font-size:14px;font-weight:650}input,select{width:100%;padding:11px;border:1px solid #cfc3bd;border-radius:8px;font:inherit;background:white}
+small,.muted{color:#76696a;font-size:13px}
+.formbuttons{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-align:middle}th{color:var(--maroon)}
+.product-photo{width:48px;height:48px;object-fit:cover;border-radius:7px}
+.empty{text-align:center;padding:22px;color:#76696a}
+.stat{font-size:14px;color:#76696a;margin-bottom:12px}
+@media(max-width:560px){form{grid-template-columns:1fr}.full,.formbuttons{grid-column:1}.tilegrid{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:12px}th,td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<header><h1>Rupkhothar Saree Ghor</h1><p>দোকান পরিচালনা সফটওয়্যার</p></header>
+<main>
+<section id="dashboard" class="panel">
+<h2>Dashboard</h2>
+<div class="tilegrid">
+<div class="tile">Products<br><small>পণ্য</small></div><div class="tile">Purchase<br><small>ক্রয়</small></div>
+<div class="tile">Customers<br><small>গ্রাহক</small></div><div class="tile">Sales Billing<br><small>বিক্রয় বিল</small></div>
+<div class="tile">Expenses<br><small>খরচ</small></div><div class="tile">Reports<br><small>রিপোর্ট</small></div>
+<div class="tile">Barcode<br><small>বারকোড</small></div><div class="tile">Settings<br><small>সেটিংস</small></div>
+</div>
+</section>
+<section class="panel">
+<div class="actions">
+<button class="primary" id="showProducts">Products / পণ্য</button>
+<button class="secondary" id="addButton">+ Add Product / পণ্য যোগ</button>
+</div>
+<div id="productArea">
+<h2>Product List / পণ্যের তালিকা</h2>
+<div class="stat" id="productCount">মোট পণ্য: ০</div>
+<div id="productList" class="empty">এখনও কোনো পণ্য যোগ করা হয়নি।</div>
+</div>
+<div id="formArea" class="hidden">
+<h2>নতুন পণ্য যোগ করুন</h2>
+<form id="productForm">
+<div class="field full"><label for="pname">Product Name / পণ্যের নাম *</label><input id="pname" required placeholder="যেমন: Banarasi Saree"></div>
+<div class="field"><label for="category">Category / বিভাগ *</label><select id="category" required><option value="">বেছে নিন</option><option>Saree</option><option>Blouse Piece</option><option>Lehenga</option><option>Kurti</option><option>Salwar Kameez</option><option>Other Clothing</option></select></div>
+<div class="field"><label for="unit">Unit / একক</label><select id="unit"><option>Piece</option><option>Meter</option><option>Set</option><option>Other</option></select></div>
+<div class="field"><label for="purchase">Purchase Price / ক্রয়মূল্য (₹) (ঐচ্ছিক)</label><input id="purchase" type="number" min="0" step="0.01" placeholder="না জানলে ফাঁকা রাখুন"></div>
+<div class="field"><label for="mrp">MRP (₹)</label><input id="mrp" type="number" min="0" step="0.01"></div>
+<div class="field"><label for="selling">Selling Price / বিক্রয়মূল্য (₹) *</label><input id="selling" type="number" min="0" step="0.01" required></div>
+<div class="field"><label for="quantity">Quantity / পরিমাণ *</label><input id="quantity" type="number" min="0" step="0.01" required value="1"></div>
+<div class="field"><label for="size">Size / সাইজ</label><select id="size"><option value="">প্রযোজ্য নয়</option><option>S</option><option>M</option><option>L</option><option>XL</option></select></div>
+<div class="field"><label for="gst">GST Rate / GST হার (%)</label><input id="gst" type="number" min="0" max="100" step="0.01" placeholder="যাচাই করে লিখুন"></div>
+<div class="field"><label for="hsn">HSN Code</label><input id="hsn" placeholder="ঐচ্ছিক"></div>
+<div class="field full"><label for="photo">Product Photo / পণ্যের ছবি *</label><input id="photo" type="file" accept="image/*" required><small>ছবি যোগ করা বাধ্যতামূলক।</small></div>
+<div class="field full"><label>Product ID / পণ্য নম্বর</label><input id="productId" readonly></div>
+<div class="field full"><label>Barcode Number / বারকোড নম্বর</label><input id="barcode" readonly></div>
+<div class="formbuttons"><button class="primary" type="submit">Save Product / সেভ করুন</button><button class="secondary" type="button" id="cancelButton">Cancel / বাতিল</button></div>
+</form>
+</div>
+</section>
+</main>
+<script>
+const KEY='rupkhothar_products_v1';
+const $=id=>document.getElementById(id);
+let products=[];
+try{products=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){products=[]}
+const prefixes={'Saree':'SAR','Blouse Piece':'BLP','Lehenga':'LEH','Kurti':'KUR','Salwar Kameez':'SLK','Other Clothing':'OTH'};
+function nextId(category){const prefix=prefixes[category]||'OTH';const nums=products.filter(p=>p.id.startsWith('RSG-'+prefix+'-')).map(p=>Number(p.id.split('-').pop())).filter(Number.isFinite);return 'RSG-'+prefix+'-'+String(Math.max(0,...nums)+1).padStart(4,'0')}
+function showForm(){ $('productArea').classList.add('hidden');$('formArea').classList.remove('hidden');$('productForm').reset();$('quantity').value='1';$('productId').value='';$('barcode').value='';}
+function showList(){$('formArea').classList.add('hidden');$('productArea').classList.remove('hidden');render()}
+$('addButton').addEventListener('click',showForm);
+$('showProducts').addEventListener('click',showList);
+$('cancelButton').addEventListener('click',showList);
+$('category').addEventListener('change',()=>{const id=nextId($('category').value);$('productId').value=id;$('barcode').value=id.replaceAll('-','')});
+$('productForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const file=$('photo').files[0];if(!file){alert('পণ্যের ছবি নির্বাচন করুন।');return}
+ if(file.size>2*1024*1024){alert('ছবির সাইজ ২ MB-এর কম রাখুন।');return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const category=$('category').value;if(!category){alert('Category নির্বাচন করুন।');return}
+  const id=nextId(category);
+  const item={id,barcode:id.replaceAll('-',''),name:$('pname').value.trim(),category,unit:$('unit').value,purchase:$('purchase').value===''?null:Number($('purchase').value),mrp:Number($('mrp').value||0),selling:Number($('selling').value),quantity:Number($('quantity').value),size:$('size').value,gst:Number($('gst').value||0),hsn:$('hsn').value.trim(),photo:reader.result,createdAt:new Date().toISOString()};
+  products.push(item);
+  try{localStorage.setItem(KEY,JSON.stringify(products));alert('পণ্য সফলভাবে সেভ হয়েছে।');showList()}
+  catch(err){alert('ডিভাইসের ব্রাউজার স্টোরেজ পূর্ণ হতে পারে। ছোট ছবি ব্যবহার করে আবার চেষ্টা করুন।')}
+ };
+ reader.readAsDataURL(file);
+});
+function render(){
+ $('productCount').textContent='মোট পণ্য: '+products.length;
+ if(!products.length){$('productList').className='empty';$('productList').textContent='এখনও কোনো পণ্য যোগ করা হয়নি।';return}
+ $('productList').className='';
+ const table=document.createElement('table');
+ table.innerHTML='<thead><tr><th>ছবি</th><th>পণ্য</th><th>ID / Size</th><th>দাম</th><th>স্টক</th></tr></thead>';
+ const body=document.createElement('tbody');
+ products.forEach(p=>{const tr=document.createElement('tr');const img=document.createElement('img');img.className='product-photo';img.src=p.photo;img.alt=p.name;
+ const cells=[img,p.name,p.id+(p.size?' / '+p.size:''),'₹'+p.selling,p.quantity+' '+p.unit];
+ cells.forEach((v,i)=>{const td=document.createElement('td');if(i===0)td.appendChild(v);else td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});
+ table.appendChild(body);$('productList').replaceChildren(table);
+}
+render();
+</script>
+</body>
+</html>

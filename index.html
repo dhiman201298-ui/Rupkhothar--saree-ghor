@@ -21,7 +21,66 @@
 <div class="field full"><label for="photo">Product Photo / পণ্যের ছবি <span id="photoRequired">*</span></label><input id="photo" type="file" accept="image/*"><small>নতুন পণ্যে ছবি বাধ্যতামূলক। Edit করার সময় নতুন ছবি না দিলেও আগের ছবি থাকবে।</small></div>
 <div class="field full"><label>Product ID / পণ্য নম্বর</label><input id="productId" readonly></div><div class="field full"><label>Barcode Number / বারকোড নম্বর</label><input id="barcode" readonly></div>
 <div class="formbuttons"><button class="primary" type="submit" id="saveButton">Save Product / সেভ করুন</button><button class="secondary" type="button" id="cancelButton">Cancel / বাতিল</button></div>
-</form></div></section><section id="barcodeArea" class="panel hidden"><h2>Barcode System / বারকোড ব্যবস্থা</h2><div class="barcode-tools no-print"><input id="barcodeScanner" placeholder="বারকোড স্ক্যান করুন বা নম্বর লিখে Enter চাপুন"><button class="primary" id="scanLookup">খুঁজুন</button><button class="secondary" id="printBarcodes">সব বারকোড প্রিন্ট</button><button class="secondary" id="backProducts">পণ্যে ফিরে যান</button></div><div class="camera-box no-print"><div class="barcode-tools"><button class="primary" id="startCamera">📷 ক্যামেরা দিয়ে স্ক্যান</button><button class="secondary" id="stopCamera" disabled>ক্যামেরা বন্ধ</button></div><video id="cameraVideo" playsinline muted class="hidden"></video><div id="cameraHelp" class="camera-help">ক্যামেরা চালু করে বারকোডটি ক্যামেরার সামনে ধরুন। প্রথমবার Camera Permission চাইলে Allow করুন।</div></div><div id="scanResult" class="scan-result no-print">স্ক্যানার সংযুক্ত করে বারকোড স্ক্যান করুন।</div><div id="barcodeList" class="barcode-grid"></div></section></main>
+</form></div></section><section id="barcodeArea" class="panel hidden"><h2>Barcode System / বারকোড ব্যবস্থা</h2><div class="barcode-tools no-print"><input id="barcodeScanner" placeholder="বারকোড স্ক্যান করুন বা নম্বর লিখে Enter চাপুন"><button class="primary" id="scanLookup">খুঁজুন</button><button class="secondary" id="printBarcodes">সব বারকোড প্রিন্ট</button><button class="secondary" id="backProducts">পণ্যে ফিরে যান</button></div><div class="camera-box no-print"><div class="barcode-tools"><button class="primary" id="startCamera">📷 ক্যামেরা দিয়ে স্ক্যান</button><button class="secondary" id="stopCamera" disabled>ক্যামেরা বন্ধ</button></div><video id="cameraVideo" playsinline muted class="hidden"></video><div id="cameraHelp" class="camera-help">ক্যামেরা চালু করে বারকোডটি ক্যামেরার সামনে ধরুন। প্রথমবার Camera Permission চাইলে Allow করুন।</div></div><div id="scanResult" class="scan-result no-print">স্ক্যানার সংযুক্ত করে বারকোড স্ক্যান করুন।</div><div id="barcodeList" class="barcode-grid"></div></section>
+class="barcode-grid"></div></section>
+
+<!-- Sales Billing / বিক্রয় বিল -->
+<section id="billingArea" class="panel hidden">
+  <h2>Sales Billing / বিক্রয় বিল</h2>
+
+  <div class="field">
+    <label>Customer Name / গ্রাহকের নাম</label>
+    <input id="billCustomer" placeholder="ঐচ্ছিক">
+  </div>
+
+  <div class="barcode-tools">
+    <input id="billBarcode" placeholder="বারকোড স্ক্যান করুন বা লিখুন">
+    <button class="primary" id="billAdd">পণ্য যোগ করুন</button>
+  </div>
+
+  <div id="billMessage" class="scan-result">
+    বারকোড স্ক্যান করে পণ্য যোগ করুন।
+  </div>
+
+  <div class="field" style="margin:14px 0">
+    <label>GST পদ্ধতি</label>
+    <select id="billGstMode">
+      <option value="inclusive">GST সহ দাম</option>
+      <option value="exclusive">GST আলাদা যোগ হবে</option>
+    </select>
+  </div>
+
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>পণ্য</th>
+          <th>দাম</th>
+          <th>পরিমাণ</th>
+          <th>মোট</th>
+          <th>কাজ</th>
+        </tr>
+      </thead>
+      <tbody id="billCart">
+        <tr>
+          <td colspan="5" class="empty">এখনও কোনো পণ্য যোগ হয়নি।</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:15px;text-align:right">
+    <p>পণ্যের মূল্য: ₹<span id="billSubtotal">0.00</span></p>
+    <p>GST: ₹<span id="billTax">0.00</span></p>
+    <h2>সর্বমোট: ₹<span id="billTotal">0.00</span></h2>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="billSave">বিল সেভ করুন</button>
+    <button class="secondary" id="billBack">ফিরে যান</button>
+  </div>
+</section>
+</main>
 <script>
 const KEY='rupkhothar_products_v1', $=id=>document.getElementById(id);let products=[],editingId=null;
 try{products=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){products=[]}

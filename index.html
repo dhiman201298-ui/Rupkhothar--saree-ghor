@@ -310,6 +310,103 @@ function closeBillingPage(){
  $('billingArea').classList.add('hidden');
  showList();
 }
+  // Billing Cart
+let billCart=[];
+
+function addBillItem(){
+ const code=normalizeBarcode($('billBarcode').value);
+
+ if(!code){
+  $('billMessage').textContent='প্রথমে বারকোড লিখুন বা স্ক্যান করুন।';
+  return;
+ }
+
+ const item=barcodeItems().find(x=>
+  normalizeBarcode(x.code)===code
+ );
+
+ if(!item){
+  $('billMessage').textContent='এই বারকোডের কোনো পণ্য পাওয়া যায়নি।';
+  return;
+ }
+
+ const source=item.variant||item.product;
+ const existing=billCart.find(x=>x.code===code);
+ const currentQty=existing?existing.qty:0;
+
+ if(currentQty>=Number(item.quantity||0)){
+  $('billMessage').textContent='পর্যাপ্ত স্টক নেই।';
+  return;
+ }
+
+ if(existing){
+  existing.qty++;
+ }else{
+  billCart.push({
+   code:code,
+   productId:item.id,
+   size:item.size||'',
+   name:item.name,
+   qty:1,
+   price:Number(source.selling||0),
+   gst:Number(source.gst||0)
+  });
+ }
+
+ $('billMessage').textContent='পণ্য কার্টে যোগ হয়েছে: '+item.name;
+ $('billBarcode').value='';
+ renderBillCart();
+}
+
+function renderBillCart(){
+ const host=$('billCart');
+ host.replaceChildren();
+
+ let subtotal=0,tax=0,total=0;
+
+ billCart.forEach(item=>{
+  const base=item.qty*item.price;
+  const gstRate=item.gst;
+  let itemTax=0,itemTotal=base,itemSubtotal=base;
+
+  if($('billGstMode').value==='inclusive'){
+   itemTax=gstRate?base*gstRate/(100+gstRate):0;
+   itemSubtotal=base-itemTax;
+  }else{
+   itemTax=base*gstRate/100;
+   itemTotal=base+itemTax;
+  }
+
+  subtotal+=itemSubtotal;
+  tax+=itemTax;
+  total+=itemTotal;
+
+  const tr=document.createElement('tr');
+  [item.name+(item.size?' / '+item.size:''),'₹'+item.price,item.qty,'₹'+itemTotal.toFixed(2),''].forEach(value=>{
+   const td=document.createElement('td');
+   td.textContent=value;
+   tr.appendChild(td);
+  });
+  host.appendChild(tr);
+ });
+
+ if(!billCart.length){
+  host.innerHTML='<tr><td colspan="5" class="empty">এখনও কোনো পণ্য যোগ হয়নি।</td></tr>';
+ }
+
+ $('billSubtotal').textContent=subtotal.toFixed(2);
+ $('billTax').textContent=tax.toFixed(2);
+ $('billTotal').textContent=total.toFixed(2);
+}
+
+$('billAdd').addEventListener('click',addBillItem);
+$('billBarcode').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){
+  e.preventDefault();
+  addBillItem();
+ }
+});
+$('billGstMode').addEventListener('change',renderBillCart);
 $('openBarcode').addEventListener('click',openBarcodes);$('backProducts').addEventListener('click',showList);$('printBarcodes').addEventListener('click',()=>{renderBarcodes();window.print()});$('scanLookup').addEventListener('click',lookupBarcode);$('startCamera').addEventListener('click',startCameraScan);$('stopCamera').addEventListener('click',stopCameraScan);window.addEventListener('pagehide',stopCameraScan);$('barcodeScanner').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupBarcode();}});
 $('hasVariants').addEventListener('change',()=>{
  const on=$('hasVariants').checked;$('variantEditor').classList.toggle('hidden',!on);$('singleSizeWrap').classList.toggle('hidden',on);

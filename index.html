@@ -301,5 +301,7 @@ $('hasVariants').addEventListener('change',()=>{
  const on=$('hasVariants').checked;$('variantEditor').classList.toggle('hidden',!on);$('singleSizeWrap').classList.toggle('hidden',on);
  if(on&&!$('variantInputs').children.length)buildVariantInputs([]);
 });
+$('openBilling').addEventListener('click',openBillingPage);
+$('billBack').addEventListener('click',closeBillingPage);
 render();
 </script></body></html>

@@ -296,6 +296,20 @@ async function startCameraScan(){
 }
 
  function stopCameraScan(){if(cameraFrame)cancelAnimationFrame(cameraFrame);cameraFrame=null;if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}const video=$('cameraVideo');video.pause();video.srcObject=null;video.classList.add('hidden');$('startCamera').disabled=false;$('stopCamera').disabled=true;}
+  // Sales Billing Page Navigation
+function openBillingPage(){
+ stopCameraScan();
+ $('productArea').classList.add('hidden');
+ $('formArea').classList.add('hidden');
+ $('barcodeArea').classList.add('hidden');
+ $('billingArea').classList.remove('hidden');
+ $('billBarcode').focus();
+}
+
+function closeBillingPage(){
+ $('billingArea').classList.add('hidden');
+ showList();
+}
 $('openBarcode').addEventListener('click',openBarcodes);$('backProducts').addEventListener('click',showList);$('printBarcodes').addEventListener('click',()=>{renderBarcodes();window.print()});$('scanLookup').addEventListener('click',lookupBarcode);$('startCamera').addEventListener('click',startCameraScan);$('stopCamera').addEventListener('click',stopCameraScan);window.addEventListener('pagehide',stopCameraScan);$('barcodeScanner').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupBarcode();}});
 $('hasVariants').addEventListener('change',()=>{
  const on=$('hasVariants').checked;$('variantEditor').classList.toggle('hidden',!on);$('singleSizeWrap').classList.toggle('hidden',on);

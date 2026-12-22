@@ -420,6 +420,106 @@ $('billBarcode').addEventListener('keydown',e=>{
  }
 });
 $('billGstMode').addEventListener('change',renderBillCart);
+  
+// Billing Camera Scanner
+let billCameraStream=null;
+let billCameraDetector=null;
+let billCameraFrame=null;
+let billCameraBusy=false;
+
+async function startBillCamera(){
+ if(!('BarcodeDetector' in window)){
+  $('billCameraHelp').textContent='এই ব্রাউজারে ক্যামেরা বারকোড স্ক্যান সুবিধা নেই। Chrome আপডেট করুন।';
+  return;
+ }
+
+ try{
+  const supported=await BarcodeDetector.getSupportedFormats();
+
+  if(!supported.includes('code_39')){
+   $('billCameraHelp').textContent='এই ব্রাউজার Code 39 বারকোড পড়তে পারছে না।';
+   return;
+  }
+
+  billCameraDetector=new BarcodeDetector({formats:['code_39']});
+
+  billCameraStream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:'environment'}},
+   audio:false
+  });
+
+  const video=$('billCameraVideo');
+  video.srcObject=billCameraStream;
+  video.classList.remove('hidden');
+  await video.play();
+
+  $('billStartCamera').disabled=true;
+  $('billStopCamera').disabled=false;
+  $('billCameraHelp').textContent='বারকোডের দিকে ক্যামেরা ধরুন।';
+
+  scanBillCamera();
+
+ }catch(err){
+  stopBillCamera();
+  $('billCameraHelp').textContent='ক্যামেরা চালু হয়নি। Camera Permission Allow করুন।';
+ }
+}
+
+async function scanBillCamera(){
+ if(!billCameraStream||billCameraBusy)return;
+
+ const video=$('billCameraVideo');
+
+ if(video.readyState>=2){
+  billCameraBusy=true;
+
+  try{
+   const results=await billCameraDetector.detect(video);
+
+   if(results.length){
+    const code=normalizeBarcode(results[0].rawValue);
+    const item=barcodeItems().find(x=>normalizeBarcode(x.code)===code);
+
+    if(item){
+     stopBillCamera();
+     $('billBarcode').value=code;
+     addBillItem();
+     $('billCameraHelp').textContent='পণ্য স্ক্যান করে বিলে যোগ হয়েছে।';
+     return;
+    }
+   }
+  }catch(e){
+  }finally{
+   billCameraBusy=false;
+  }
+ }
+
+ if(billCameraStream){
+  billCameraFrame=requestAnimationFrame(scanBillCamera);
+ }
+}
+
+function stopBillCamera(){
+ if(billCameraFrame)cancelAnimationFrame(billCameraFrame);
+ billCameraFrame=null;
+
+ if(billCameraStream){
+  billCameraStream.getTracks().forEach(t=>t.stop());
+  billCameraStream=null;
+ }
+
+ const video=$('billCameraVideo');
+ video.pause();
+ video.srcObject=null;
+ video.classList.add('hidden');
+
+ $('billStartCamera').disabled=false;
+ $('billStopCamera').disabled=true;
+}
+
+$('billStartCamera').addEventListener('click',startBillCamera);
+$('billStopCamera').addEventListener('click',stopBillCamera);
+
 $('openBarcode').addEventListener('click',openBarcodes);$('backProducts').addEventListener('click',showList);$('printBarcodes').addEventListener('click',()=>{renderBarcodes();window.print()});$('scanLookup').addEventListener('click',lookupBarcode);$('startCamera').addEventListener('click',startCameraScan);$('stopCamera').addEventListener('click',stopCameraScan);window.addEventListener('pagehide',stopCameraScan);$('barcodeScanner').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupBarcode();}});
 $('hasVariants').addEventListener('change',()=>{
  const on=$('hasVariants').checked;$('variantEditor').classList.toggle('hidden',!on);$('singleSizeWrap').classList.toggle('hidden',on);

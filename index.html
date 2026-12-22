@@ -371,13 +371,14 @@ function addBillItem(){
  renderBillCart();
 }
 
+
 function renderBillCart(){
  const host=$('billCart');
  host.replaceChildren();
 
  let subtotal=0,tax=0,total=0;
 
- billCart.forEach(item=>{
+ billCart.forEach((item,index)=>{
   const base=item.qty*item.price;
   const gstRate=item.gst;
   let itemTax=0,itemTotal=base,itemSubtotal=base;
@@ -395,11 +396,67 @@ function renderBillCart(){
   total+=itemTotal;
 
   const tr=document.createElement('tr');
-  [item.name+(item.size?' / '+item.size:''),'₹'+item.price,item.qty,'₹'+itemTotal.toFixed(2),''].forEach(value=>{
-   const td=document.createElement('td');
-   td.textContent=value;
-   tr.appendChild(td);
-  });
+
+  const name=document.createElement('td');
+  name.textContent=item.name+(item.size?' / '+item.size:'');
+
+  const price=document.createElement('td');
+  price.textContent='₹'+item.price;
+
+  const qty=document.createElement('td');
+
+  const minus=document.createElement('button');
+  minus.type='button';
+  minus.textContent='−';
+  minus.className='secondary';
+  minus.onclick=()=>{
+   if(item.qty>1){
+    item.qty--;
+    renderBillCart();
+   }
+  };
+
+  const number=document.createElement('strong');
+  number.textContent=' '+item.qty+' ';
+
+  const plus=document.createElement('button');
+  plus.type='button';
+  plus.textContent='+';
+  plus.className='secondary';
+  plus.onclick=()=>{
+   const stockItem=barcodeItems().find(x=>
+    normalizeBarcode(x.code)===item.code
+   );
+
+   if(!stockItem||item.qty>=Number(stockItem.quantity||0)){
+    $('billMessage').textContent='পর্যাপ্ত স্টক নেই।';
+    return;
+   }
+
+   item.qty++;
+   renderBillCart();
+  };
+
+  qty.append(minus,number,plus);
+
+  const amount=document.createElement('td');
+  amount.textContent='₹'+itemTotal.toFixed(2);
+
+  const action=document.createElement('td');
+
+  const remove=document.createElement('button');
+  remove.type='button';
+  remove.className='danger';
+  remove.textContent='বাদ দিন';
+  remove.onclick=()=>{
+   billCart.splice(index,1);
+   $('billMessage').textContent='পণ্যটি বিল থেকে বাদ দেওয়া হয়েছে।';
+   renderBillCart();
+  };
+
+  action.appendChild(remove);
+
+  tr.append(name,price,qty,amount,action);
   host.appendChild(tr);
  });
 
@@ -411,6 +468,7 @@ function renderBillCart(){
  $('billTax').textContent=tax.toFixed(2);
  $('billTotal').textContent=total.toFixed(2);
 }
+
 
 $('billAdd').addEventListener('click',addBillItem);
 $('billBarcode').addEventListener('keydown',e=>{

@@ -33,10 +33,23 @@ class="barcode-grid"></div></section>
     <input id="billCustomer" placeholder="ঐচ্ছিক">
   </div>
 
+
+<div class="barcode-tools">
+  <input id="billBarcode" placeholder="বারকোড স্ক্যান করুন বা লিখুন">
+  <button class="primary" id="billAdd">পণ্য যোগ করুন</button>
+</div>
+
+<div class="camera-box no-print">
   <div class="barcode-tools">
-    <input id="billBarcode" placeholder="বারকোড স্ক্যান করুন বা লিখুন">
-    <button class="primary" id="billAdd">পণ্য যোগ করুন</button>
+    <button class="primary" id="billStartCamera">📷 ক্যামেরা দিয়ে স্ক্যান</button>
+    <button class="secondary" id="billStopCamera" disabled>ক্যামেরা বন্ধ</button>
   </div>
+  <video id="billCameraVideo" playsinline muted class="hidden"></video>
+  <div id="billCameraHelp" class="camera-help">
+    ক্যামেরা চালু করে বারকোডের দিকে ধরুন।
+  </div>
+</div>
+
 
   <div id="billMessage" class="scan-result">
     বারকোড স্ক্যান করে পণ্য যোগ করুন।

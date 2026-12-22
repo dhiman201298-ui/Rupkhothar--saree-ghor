@@ -324,6 +324,7 @@ function closeBillingPage(){
  showList();
 }
   
+
 function saveBill(){
  if(!billCart.length){
   $('billMessage').textContent='বিলে কোনো পণ্য যোগ করা হয়নি।';
@@ -331,6 +332,8 @@ function saveBill(){
  }
 
  const updates=[];
+ const billItems=[];
+ let subtotal=0,tax=0,total=0;
 
  for(const item of billCart){
   const stockItem=barcodeItems().find(x=>
@@ -347,25 +350,96 @@ function saveBill(){
    return;
   }
 
+  const source=stockItem.variant||stockItem.product;
+  const base=item.qty*item.price;
+  const gstRate=item.gst;
+  let itemTax=0,itemTotal=base,itemSubtotal=base;
+
+  if($('billGstMode').value==='inclusive'){
+   itemTax=gstRate?base*gstRate/(100+gstRate):0;
+   itemSubtotal=base-itemTax;
+  }else{
+   itemTax=base*gstRate/100;
+   itemTotal=base+itemTax;
+  }
+
+  subtotal+=itemSubtotal;
+  tax+=itemTax;
+  total+=itemTotal;
+
   updates.push({
-   source:stockItem.variant||stockItem.product,
+   source:source,
+   oldQty:Number(source.quantity||0),
    qty:item.qty
+  });
+
+  billItems.push({
+   code:item.code,
+   productId:item.productId,
+   name:item.name,
+   size:item.size,
+   qty:item.qty,
+   price:item.price,
+   gst:item.gst,
+   total:itemTotal
   });
  }
 
- updates.forEach(update=>{
-  update.source.quantity=
-   Number(update.source.quantity||0)-update.qty;
- });
+ const now=Date.now();
+ const billKey='rupkhothar_bills_v1';
+ const cutoff=now-(30*24*60*60*1000);
 
- localStorage.setItem(KEY,JSON.stringify(products));
+ let oldBills=[];
+
+ try{
+  oldBills=JSON.parse(localStorage.getItem(billKey)||'[]');
+  if(!Array.isArray(oldBills))oldBills=[];
+ }catch(e){
+  oldBills=[];
+ }
+
+ const newBills=oldBills.filter(b=>Number(b.timestamp)>cutoff);
+
+ const bill={
+  id:'BILL-'+now,
+  timestamp:now,
+  date:new Date(now).toLocaleString('en-IN'),
+  customer:$('billCustomer').value.trim(),
+  gstMode:$('billGstMode').value,
+  items:billItems,
+  subtotal:subtotal,
+  tax:tax,
+  total:total
+ };
+
+ newBills.push(bill);
+
+ try{
+  updates.forEach(update=>{
+   update.source.quantity=update.oldQty-update.qty;
+  });
+
+  localStorage.setItem(KEY,JSON.stringify(products));
+  localStorage.setItem(billKey,JSON.stringify(newBills));
+
+ }catch(error){
+  updates.forEach(update=>{
+   update.source.quantity=update.oldQty;
+  });
+  localStorage.setItem(KEY,JSON.stringify(products));
+  $('billMessage').textContent='বিল সেভ হয়নি। আবার চেষ্টা করুন।';
+  return;
+ }
 
  billCart=[];
  renderBillCart();
  render();
 
- $('billMessage').textContent='বিল সেভ হয়েছে এবং স্টক কমানো হয়েছে।';
+ $('billMessage').textContent='বিল সেভ হয়েছে। স্টক কমেছে এবং বিল সংরক্ষিত হয়েছে।';
 }
+
+
+ 
 
   // Billing Cart
 let billCart=[];

@@ -323,6 +323,50 @@ function closeBillingPage(){
  $('billingArea').classList.add('hidden');
  showList();
 }
+  
+function saveBill(){
+ if(!billCart.length){
+  $('billMessage').textContent='বিলে কোনো পণ্য যোগ করা হয়নি।';
+  return;
+ }
+
+ const updates=[];
+
+ for(const item of billCart){
+  const stockItem=barcodeItems().find(x=>
+   normalizeBarcode(x.code)===item.code
+  );
+
+  if(!stockItem){
+   $('billMessage').textContent='পণ্য পাওয়া যায়নি: '+item.name;
+   return;
+  }
+
+  if(Number(stockItem.quantity||0)<item.qty){
+   $('billMessage').textContent='পর্যাপ্ত স্টক নেই: '+item.name;
+   return;
+  }
+
+  updates.push({
+   source:stockItem.variant||stockItem.product,
+   qty:item.qty
+  });
+ }
+
+ updates.forEach(update=>{
+  update.source.quantity=
+   Number(update.source.quantity||0)-update.qty;
+ });
+
+ localStorage.setItem(KEY,JSON.stringify(products));
+
+ billCart=[];
+ renderBillCart();
+ render();
+
+ $('billMessage').textContent='বিল সেভ হয়েছে এবং স্টক কমানো হয়েছে।';
+}
+
   // Billing Cart
 let billCart=[];
 
@@ -585,5 +629,6 @@ $('hasVariants').addEventListener('change',()=>{
 });
 $('openBilling').addEventListener('click',openBillingPage);
 $('billBack').addEventListener('click',closeBillingPage);
+$('billSave').addEventListener('click',saveBill);
 render();
 </script></body></html>

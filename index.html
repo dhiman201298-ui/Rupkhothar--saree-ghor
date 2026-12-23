@@ -906,6 +906,7 @@ $('billPrint').addEventListener('click',()=>{
  }
 
  showSalesBillDetail(lastSavedBill);
+ $('salesBillDetailContent').insertAdjacentHTML('afterbegin','<h2 style="text-align:center">Rupkhothar Saree Ghor</h2>');
  $('salesBillDetail').classList.remove('hidden');
  window.print();
 });

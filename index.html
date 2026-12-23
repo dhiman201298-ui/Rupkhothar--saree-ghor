@@ -93,6 +93,31 @@ class="barcode-grid"></div></section>
     <button class="secondary" id="billBack">ফিরে যান</button>
   </div>
 </section>
+  <section id="salesHistoryArea" class="panel hidden">
+  <h2>Sales History / পুরোনো বিল</h2>
+
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>তারিখ</th>
+          <th>বিল নম্বর</th>
+          <th>গ্রাহক</th>
+          <th>মোট টাকা</th>
+        </tr>
+      </thead>
+      <tbody id="salesHistoryList">
+        <tr>
+          <td colspan="4" class="empty">এখনও কোনো বিল নেই।</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions">
+    <button class="secondary" id="salesHistoryBack">ফিরে যান</button>
+  </div>
+  </section>
 </main>
 <script>
 const KEY='rupkhothar_products_v1', $=id=>document.getElementById(id);let products=[],editingId=null;
@@ -437,7 +462,66 @@ function saveBill(){
 
  $('billMessage').textContent='বিল সেভ হয়েছে। স্টক কমেছে এবং বিল সংরক্ষিত হয়েছে।';
 }
+function renderSalesHistory(){
+ const billKey='rupkhothar_bills_v1';
+ const cutoff=Date.now()-(30*24*60*60*1000);
 
+ let bills=[];
+
+ try{
+  bills=JSON.parse(localStorage.getItem(billKey)||'[]');
+  if(!Array.isArray(bills))bills=[];
+ }catch(e){
+  bills=[];
+ }
+
+ bills=bills.filter(b=>Number(b.timestamp)>cutoff);
+ localStorage.setItem(billKey,JSON.stringify(bills));
+
+ const host=$('salesHistoryList');
+ host.replaceChildren();
+
+ if(!bills.length){
+  host.innerHTML='<tr><td colspan="4" class="empty">এখনও কোনো বিল নেই।</td></tr>';
+  return;
+ }
+
+ bills.sort((a,b)=>Number(b.timestamp)-Number(a.timestamp));
+
+ bills.forEach(bill=>{
+  const tr=document.createElement('tr');
+
+  const date=document.createElement('td');
+  date.textContent=bill.date||'';
+
+  const id=document.createElement('td');
+  id.textContent=bill.id||'';
+
+  const customer=document.createElement('td');
+  customer.textContent=bill.customer||'নাম দেওয়া হয়নি';
+
+  const total=document.createElement('td');
+  total.textContent='₹'+Number(bill.total||0).toFixed(2);
+
+  tr.append(date,id,customer,total);
+  host.appendChild(tr);
+ });
+}
+
+function openSalesHistory(){
+ $('productArea').classList.add('hidden');
+ $('formArea').classList.add('hidden');
+ $('barcodeArea').classList.add('hidden');
+ $('billingArea').classList.add('hidden');
+ $('salesHistoryArea').classList.remove('hidden');
+
+ renderSalesHistory();
+}
+
+function closeSalesHistory(){
+ $('salesHistoryArea').classList.add('hidden');
+ showList();
+}
 
  
 
@@ -704,5 +788,7 @@ $('hasVariants').addEventListener('change',()=>{
 $('openBilling').addEventListener('click',openBillingPage);
 $('billBack').addEventListener('click',closeBillingPage);
 $('billSave').addEventListener('click',saveBill);
+$('openSalesHistory').addEventListener('click',openSalesHistory);
+$('salesHistoryBack').addEventListener('click',closeSalesHistory);
 render();
 </script></body></html>

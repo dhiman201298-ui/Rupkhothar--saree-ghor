@@ -892,6 +892,16 @@ $('hasVariants').addEventListener('change',()=>{
 $('openBilling').addEventListener('click',openBillingPage);
 $('billBack').addEventListener('click',closeBillingPage);
 $('billSave').addEventListener('click',saveBill);
+$('billPrint').addEventListener('click',()=>{
+ i🙏f(!lastSavedBill){
+  alert('প্রথমে একটি বিল সেভ করুন।');
+  return;
+ }
+
+ showSalesBillDetail(lastSavedBill);
+ $('salesBillDetail').classList.remove('hidden');
+ window.print();
+});
 $('openSalesHistory').addEventListener('click',openSalesHistory);
 $('salesHistoryBack').addEventListener('click',closeSalesHistory);
 $('closeSalesBillDetail').addEventListener('click',()=>{

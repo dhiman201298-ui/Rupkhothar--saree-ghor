@@ -567,10 +567,7 @@ function renderSalesHistory(){
  const host=$('salesBillDetailContent');
  host.replaceChildren();
 
-const shopSubtitle=document.createElement('p');
-shopSubtitle.textContent='দোকান পরিচালনা সফটওয়্যার';
-shopSubtitle.style.textAlign='center';
-host.appendChild(shopSubtitle);
+  
 
  const heading=document.createElement('h3');
  heading.textContent='বিল নম্বর: '+(bill.id||'');
@@ -905,11 +902,38 @@ $('billPrint').addEventListener('click',()=>{
   return;
  }
 
- $('salesHistoryArea').classList.remove('hidden');
-showSalesBillDetail(lastSavedBill);
-$('salesBillDetailContent').insertAdjacentHTML('afterbegin','<h2 style="text-align:center">Rupkhothar Saree Ghor</h2>');
-$('salesBillDetail').classList.remove('hidden');
-window.print();
+ showSalesBillDetail(lastSavedBill);
+
+ const content=$('salesBillDetailContent').innerHTML;
+ const printWindow=window.open('','_blank');
+
+ if(!printWindow){
+  alert('প্রিন্ট করার জন্য নতুন উইন্ডো খুলতে অনুমতি দিন।');
+  return;
+ }
+
+ printWindow.document.write(`
+  <html>
+  <head>
+   <title>Rupkhothar Saree Ghor</title>
+   <style>
+    body{font-family:Arial,sans-serif;padding:20px}
+    h2{text-align:center}
+    table{width:100%;border-collapse:collapse;margin-top:15px}
+    th,td{border:1px solid #333;padding:8px;text-align:left}
+   </style>
+  </head>
+  <body>
+   <h2>Rupkhothar Saree Ghor</h2>
+   ${content}
+  </body>
+  </html>
+ `);
+
+ printWindow.document.close();
+ printWindow.focus();
+ printWindow.print();
+});
 });
 $('openSalesHistory').addEventListener('click',openSalesHistory);
 $('salesHistoryBack').addEventListener('click',closeSalesHistory);

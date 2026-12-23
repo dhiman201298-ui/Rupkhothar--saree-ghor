@@ -113,6 +113,15 @@ class="barcode-grid"></div></section>
       </tbody>
     </table>
   </div>
+    <div id="salesBillDetail" class="panel hidden">
+  <h2>বিলের বিস্তারিত</h2>
+  <div id="salesBillDetailContent"></div>
+
+  <div class="actions">
+    <button class="primary" id="printSalesBill">বিল প্রিন্ট করুন</button>
+    <button class="secondary" id="closeSalesBillDetail">বন্ধ করুন</button>
+  </div>
+    </div>
 
   <div class="actions">
     <button class="secondary" id="salesHistoryBack">ফিরে যান</button>
@@ -482,7 +491,7 @@ function renderSalesHistory(){
  host.replaceChildren();
 
  if(!bills.length){
-  host.innerHTML='<tr><td colspan="4" class="empty">এখনও কোনো বিল নেই।</td></tr>';
+  host.innerHTML='<tr><td colspan="5" class="empty">এখনও কোনো বিল নেই।</td></tr>';
   return;
  }
 
@@ -503,11 +512,68 @@ function renderSalesHistory(){
   const total=document.createElement('td');
   total.textContent='₹'+Number(bill.total||0).toFixed(2);
 
-  tr.append(date,id,customer,total);
+  const action=document.createElement('td');
+  const view=document.createElement('button');
+  view.type='button';
+  view.className='primary';
+  view.textContent='বিস্তারিত দেখুন';
+  view.onclick=()=>showSalesBillDetail(bill);
+  action.appendChild(view);
+
+  tr.append(date,id,customer,total,action);
   host.appendChild(tr);
  });
 }
+ function showSalesBillDetail(bill){
+ const host=$('salesBillDetailContent');
+ host.replaceChildren();
 
+ const heading=document.createElement('h3');
+ heading.textContent='বিল নম্বর: '+(bill.id||'');
+ host.appendChild(heading);
+
+ const date=document.createElement('p');
+ date.textContent='তারিখ: '+(bill.date||'');
+ host.appendChild(date);
+
+ const customer=document.createElement('p');
+ customer.textContent='গ্রাহক: '+(bill.customer||'নাম দেওয়া হয়নি');
+ host.appendChild(customer);
+
+ const table=document.createElement('table');
+ table.innerHTML='<thead><tr><th>পণ্য</th><th>সাইজ</th><th>দাম</th><th>পরিমাণ</th><th>মোট</th></tr></thead>';
+
+ const body=document.createElement('tbody');
+
+ (bill.items||[]).forEach(item=>{
+  const tr=document.createElement('tr');
+
+  [item.name||'',item.size||'-','₹'+Number(item.price||0).toFixed(2),item.qty||0,'₹'+Number(item.total||0).toFixed(2)].forEach(value=>{
+   const td=document.createElement('td');
+   td.textContent=value;
+   tr.appendChild(td);
+  });
+
+  body.appendChild(tr);
+ });
+
+ table.appendChild(body);
+ host.appendChild(table);
+
+ const subtotal=document.createElement('p');
+ subtotal.textContent='পণ্যের মূল্য: ₹'+Number(bill.subtotal||0).toFixed(2);
+ host.appendChild(subtotal);
+
+ const tax=document.createElement('p');
+ tax.textContent='GST: ₹'+Number(bill.tax||0).toFixed(2);
+ host.appendChild(tax);
+
+ const total=document.createElement('h3');
+ total.textContent='সর্বমোট: ₹'+Number(bill.total||0).toFixed(2);
+ host.appendChild(total);
+
+ $('salesBillDetail').classList.remove('hidden');
+ } 
 function openSalesHistory(){
  $('productArea').classList.add('hidden');
  $('formArea').classList.add('hidden');
@@ -790,5 +856,39 @@ $('billBack').addEventListener('click',closeBillingPage);
 $('billSave').addEventListener('click',saveBill);
 $('openSalesHistory').addEventListener('click',openSalesHistory);
 $('salesHistoryBack').addEventListener('click',closeSalesHistory);
+$('closeSalesBillDetail').addEventListener('click',()=>{
+ $('salesBillDetail').classList.add('hidden');
+});
+
+$('printSalesBill').addEventListener('click',()=>{
+ const content=$('salesBillDetailContent').innerHTML;
+ const printWindow=window.open('','_blank');
+
+ if(!printWindow){
+  alert('প্রিন্ট করার জন্য নতুন উইন্ডো খুলতে অনুমতি দিন।');
+  return;
+ }
+
+ printWindow.document.write(`
+  <html>
+  <head>
+   <title>Sales Bill</title>
+   <style>
+    body{font-family:Arial,sans-serif;padding:20px}
+    table{width:100%;border-collapse:collapse;margin-top:15px}
+    th,td{border:1px solid #333;padding:8px;text-align:left}
+   </style>
+  </head>
+  <body>
+   <h2>Rupkhothar Saree Ghor</h2>
+   ${content}
+  </body>
+  </html>
+ `);
+
+ printWindow.document.close();
+ printWindow.focus();
+ printWindow.print();
+});
 render();
 </script></body></html>

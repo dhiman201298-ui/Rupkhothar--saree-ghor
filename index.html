@@ -59,7 +59,7 @@
 <div class="field full"><label>Product ID / পণ্য নম্বর</label><input id="productId" readonly></div><div class="field full"><label>Barcode Number / বারকোড নম্বর</label><input id="barcode" readonly></div>
 <div class="formbuttons"><button class="primary" type="submit" id="saveButton">Save Product / সেভ করুন</button><button class="secondary" type="button" id="cancelButton">Cancel / বাতিল</button></div>
 </form></div></section><section id="barcodeArea" class="panel hidden"><h2>Barcode System / বারকোড ব্যবস্থা</h2><div class="barcode-tools no-print"><input id="barcodeScanner" placeholder="বারকোড স্ক্যান করুন বা নম্বর লিখে Enter চাপুন"><button class="primary" id="scanLookup">খুঁজুন</button><button class="secondary" id="printBarcodes">সব বারকোড প্রিন্ট</button><button class="secondary" id="backProducts">পণ্যে ফিরে যান</button></div><div class="camera-box no-print"><div class="barcode-tools"><button class="primary" id="startCamera">📷 ক্যামেরা দিয়ে স্ক্যান</button><button class="secondary" id="stopCamera" disabled>ক্যামেরা বন্ধ</button></div><video id="cameraVideo" playsinline muted class="hidden"></video><div id="cameraHelp" class="camera-help">ক্যামেরা চালু করে বারকোডটি ক্যামেরার সামনে ধরুন। প্রথমবার Camera Permission চাইলে Allow করুন।</div></div><div id="scanResult" class="scan-result no-print">স্ক্যানার সংযুক্ত করে বারকোড স্ক্যান করুন।</div><div id="barcodeList" class="barcode-grid"></div></section>
-class="barcode-grid"></div></section>
+
 
 <!-- Sales Billing / বিক্রয় বিল -->
 <section id="billingArea" class="panel hidden">
@@ -503,6 +503,7 @@ function saveBill(){
   return;
  }
 
+ lastSavedBill=bill;
  billCart=[];
  renderBillCart();
  render();
@@ -630,6 +631,7 @@ function closeSalesHistory(){
  
 
   // Billing Cart
+let lastSavedBill=null;
 let billCart=[];
 
 function addBillItem(){
@@ -893,7 +895,7 @@ $('openBilling').addEventListener('click',openBillingPage);
 $('billBack').addEventListener('click',closeBillingPage);
 $('billSave').addEventListener('click',saveBill);
 $('billPrint').addEventListener('click',()=>{
- i🙏f(!lastSavedBill){
+ if(!lastSavedBill){
   alert('প্রথমে একটি বিল সেভ করুন।');
   return;
  }

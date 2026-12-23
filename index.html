@@ -566,6 +566,15 @@ function renderSalesHistory(){
  function showSalesBillDetail(bill){
  const host=$('salesBillDetailContent');
  host.replaceChildren();
+  const shop=document.createElement('h2');
+shop.textContent='Rupkhothar Saree Ghor';
+shop.style.textAlign='center';
+host.appendChild(shop);
+
+const shopSubtitle=document.createElement('p');
+shopSubtitle.textContent='দোকান পরিচালনা সফটওয়্যার';
+shopSubtitle.style.textAlign='center';
+host.appendChild(shopSubtitle);
 
  const heading=document.createElement('h3');
  heading.textContent='বিল নম্বর: '+(bill.id||'');

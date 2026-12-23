@@ -905,10 +905,11 @@ $('billPrint').addEventListener('click',()=>{
   return;
  }
 
- showSalesBillDetail(lastSavedBill);
- $('salesBillDetailContent').insertAdjacentHTML('afterbegin','<h2 style="text-align:center">Rupkhothar Saree Ghor</h2>');
- $('salesBillDetail').classList.remove('hidden');
- window.print();
+ $('salesHistoryArea').classList.remove('hidden');
+showSalesBillDetail(lastSavedBill);
+$('salesBillDetailContent').insertAdjacentHTML('afterbegin','<h2 style="text-align:center">Rupkhothar Saree Ghor</h2>');
+$('salesBillDetail').classList.remove('hidden');
+window.print();
 });
 $('openSalesHistory').addEventListener('click',openSalesHistory);
 $('salesHistoryBack').addEventListener('click',closeSalesHistory);

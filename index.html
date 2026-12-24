@@ -737,6 +737,73 @@ function renderBillCart(){
   const plus=document.createElement('button');
   plus.type='button';
   plus.textContent='+';
+
+function renderBillCart(){
+ const host=$('billCart');
+ host.replaceChildren();
+
+ let subtotal=0,tax=0,total=0;
+
+ billCart.forEach((item,index)=>{
+  if(!item.discountType)item.discountType='none';
+  if(item.discountValue===undefined)item.discountValue=0;
+
+  const base=item.qty*item.price;
+  const gstRate=Number(item.gst)||0;
+
+  let discount=0;
+
+  if(item.discountType==='percent'){
+   discount=base*Math.max(0,Math.min(100,Number(item.discountValue)||0))/100;
+  }else if(item.discountType==='amount'){
+   discount=Math.max(0,Math.min(base,Number(item.discountValue)||0));
+  }
+
+  const discountedBase=base-discount;
+
+  let itemTax=0;
+  let itemSubtotal=discountedBase;
+  let itemTotal=discountedBase;
+
+  if($('billGstMode').value==='inclusive'){
+   itemTax=gstRate?discountedBase*gstRate/(100+gstRate):0;
+   itemSubtotal=discountedBase-itemTax;
+  }else{
+   itemTax=discountedBase*gstRate/100;
+   itemTotal=discountedBase+itemTax;
+  }
+
+  subtotal+=itemSubtotal;
+  tax+=itemTax;
+  total+=itemTotal;
+
+  const tr=document.createElement('tr');
+
+  const name=document.createElement('td');
+  name.textContent=item.name+(item.size?' / '+item.size:'');
+
+  const price=document.createElement('td');
+  price.textContent='₹'+Number(item.price).toFixed(2);
+
+  const qty=document.createElement('td');
+
+  const minus=document.createElement('button');
+  minus.type='button';
+  minus.textContent='−';
+  minus.className='secondary';
+  minus.onclick=()=>{
+   if(item.qty>1){
+    item.qty--;
+    renderBillCart();
+   }
+  };
+
+  const number=document.createElement('strong');
+  number.textContent=' '+item.qty+' ';
+
+  const plus=document.createElement('button');
+  plus.type='button';
+  plus.textContent='+';
   plus.className='secondary';
   plus.onclick=()=>{
    const stockItem=barcodeItems().find(x=>
@@ -753,6 +820,43 @@ function renderBillCart(){
   };
 
   qty.append(minus,number,plus);
+
+  const discountCell=document.createElement('td');
+
+  const discountType=document.createElement('select');
+  discountType.innerHTML=
+   '<option value="none">নেই</option>'+
+   '<option value="percent">শতকরা %</option>'+
+   '<option value="amount">টাকা ₹</option>';
+
+  discountType.value=item.discountType;
+
+  discountType.onchange=()=>{
+   item.discountType=discountType.value;
+   item.discountValue=0;
+   renderBillCart();
+  };
+
+  const discountInput=document.createElement('input');
+  discountInput.type='number';
+  discountInput.min='0';
+  discountInput.step='0.01';
+  discountInput.placeholder='ছাড়';
+  discountInput.value=item.discountValue||'';
+  discountInput.style.width='75px';
+  discountInput.disabled=item.discountType==='none';
+
+  discountInput.onchange=()=>{
+   item.discountValue=Math.max(0,Number(discountInput.value)||0);
+
+   if(item.discountType==='percent'){
+    item.discountValue=Math.min(100,item.discountValue);
+   }
+
+   renderBillCart();
+  };
+
+  discountCell.append(discountType,discountInput);
 
   const amount=document.createElement('td');
   amount.textContent='₹'+itemTotal.toFixed(2);
@@ -771,19 +875,18 @@ function renderBillCart(){
 
   action.appendChild(remove);
 
-  tr.append(name,price,qty,amount,action);
+  tr.append(name,price,qty,discountCell,amount,action);
   host.appendChild(tr);
  });
 
  if(!billCart.length){
-  host.innerHTML='<tr><td colspan="5" class="empty">এখনও কোনো পণ্য যোগ হয়নি।</td></tr>';
+  host.innerHTML='<tr><td colspan="6" class="empty">এখনও কোনো পণ্য যোগ হয়নি।</td></tr>';
  }
 
  $('billSubtotal').textContent=subtotal.toFixed(2);
  $('billTax').textContent=tax.toFixed(2);
  $('billTotal').textContent=total.toFixed(2);
 }
-
 
 $('billAdd').addEventListener('click',addBillItem);
 $('billBarcode').addEventListener('keydown',e=>{

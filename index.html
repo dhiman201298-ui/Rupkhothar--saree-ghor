@@ -409,61 +409,7 @@ function saveBill(){
  }
 
  const updates=[];
- const billItems=[];
- let subtotal=0,tax=0,total=0;
 
- for(const item of billCart){
-  const stockItem=barcodeItems().find(x=>
-   normalizeBarcode(x.code)===item.code
-  );
-
-  if(!stockItem){
-   $('billMessage').textContent='পণ্য পাওয়া যায়নি: '+item.name;
-   return;
-  }
-
-  if(Number(stockItem.quantity||0)<item.qty){
-   $('billMessage').textContent='পর্যাপ্ত স্টক নেই: '+item.name;
-   return;
-  }
-
-  const source=stockItem.variant||stockItem.product;
-  const base=item.qty*item.price;
-  const gstRate=item.gst;
-  let itemTax=0,itemTotal=base,itemSubtotal=base;
-
-  if($('billGstMode').value==='inclusive'){
-   itemTax=gstRate?base*gstRate/(100+gstRate):0;
-   itemSubtotal=base-itemTax;
-  }else{
-   itemTax=base*gstRate/100;
-   itemTotal=base+itemTax;
-  }
-
-  subtotal+=itemSubtotal;
-  tax+=itemTax;
-  total+=itemTotal;
-
-  updates.push({
-   source:source,
-   oldQty:Number(source.quantity||0),
-   qty:item.qty
-  });
-
-  billItems.push({
-   code:item.code,
-   productId:item.productId,
-   name:item.name,
-   size:item.size,
-   qty:item.qty,
-   price:item.price,
-   gst:item.gst,
-   total:itemTotal
-  });
- }
-
- const now=Date.now();
- const billKey='rupkhothar_bills_v1';
 
 function saveBill(){
  if(!billCart.length){

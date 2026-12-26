@@ -400,17 +400,7 @@ function closeBillingPage(){
  $('billingArea').classList.add('hidden');
  showList();
 }
-  
-
-function saveBill(){
- if(!billCart.length){
-  $('billMessage').textContent='বিলে কোনো পণ্য যোগ করা হয়নি।';
-  return;
- }
-
- const updates=[];
-
-
+ 
 function saveBill(){
  if(!billCart.length){
   $('billMessage').textContent='বিলে কোনো পণ্য যোগ করা হয়নি।';

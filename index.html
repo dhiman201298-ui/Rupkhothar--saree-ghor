@@ -178,7 +178,14 @@ const prefixes={'Saree':'SAR','Blouse Piece':'BLP','Lehenga':'LEH','Kurti':'KUR'
 function nextId(c){const x=prefixes[c]||'OTH',n=products.filter(p=>p.id.startsWith('RSG-'+x+'-')).map(p=>Number(p.id.split('-').pop())).filter(Number.isFinite);return 'RSG-'+x+'-'+String(Math.max(0,...n)+1).padStart(4,'0')}
 function resetForm(){ $('productForm').reset();$('quantity').value='1';$('productId').value='';$('barcode').value='';editingId=null;$('formTitle').textContent='নতুন পণ্য যোগ করুন';$('saveButton').textContent='Save Product / সেভ করুন';$('photo').required=true;$('photoRequired').textContent='*';$('hasVariants').checked=false;$('variantEditor').classList.add('hidden');$('singleSizeWrap').classList.remove('hidden');buildVariantInputs([])}
 function showForm(){resetForm();$('productArea').classList.add('hidden');$('formArea').classList.remove('hidden')}
-function showList(){$('formArea').classList.add('hidden');$('productArea').classList.remove('hidden');render()}
+function showList(){
+ $('formArea').classList.add('hidden');
+ $('barcodeArea').classList.add('hidden');
+ $('billingArea').classList.add('hidden');
+ $('salesHistoryArea').classList.add('hidden');
+ $('productArea').classList.remove('hidden');
+ render();
+}
 $('addButton').addEventListener('click',showForm);$('showProducts').addEventListener('click',showList);$('cancelButton').addEventListener('click',showList);
 $('category').addEventListener('change',()=>{if(!editingId){let id=nextId($('category').value);$('productId').value=id;$('barcode').value=id.replaceAll('-','')}});
 function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;editingId=id;$('productArea').classList.add('hidden');$('formArea').classList.remove('hidden');$('formTitle').textContent='পণ্যের তথ্য পরিবর্তন করুন';$('saveButton').textContent='Update Product / আপডেট করুন';$('pname').value=p.name||'';$('category').value=p.category||'';$('unit').value=p.unit||'Piece';$('purchase').value=p.purchase??'';$('mrp').value=p.mrp??'';$('selling').value=p.selling??'';$('quantity').value=p.quantity??1;$('size').value=p.size||'';$('gst').value=p.gst??'';$('hsn').value=p.hsn||'';$('productId').value=p.id;$('barcode').value=p.barcode||p.id.replaceAll('-','');$('photo').value='';$('photo').required=false;$('photoRequired').textContent='';$('hasVariants').checked=Array.isArray(p.variants)&&p.variants.length>0;$('variantEditor').classList.toggle('hidden',!$('hasVariants').checked);$('singleSizeWrap').classList.toggle('hidden',$('hasVariants').checked);buildVariantInputs(p.variants||[])}

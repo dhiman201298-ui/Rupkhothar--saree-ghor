@@ -401,6 +401,189 @@ function closeBillingPage(){
  showList();
 }
  
+// Sales Billing Cart
+let billCart = [];
+let lastSavedBill = null;
+
+// Add Product to Bill
+function addBillItem(){
+ const code = normalizeBarcode($('billBarcode').value);
+
+ if(!code){
+  $('billMessage').textContent='প্রথমে বারকোড স্ক্যান করুন।';
+  return;
+ }
+
+ const item = barcodeItems().find(x=>
+  normalizeBarcode(x.code)===code
+ );
+
+ if(!item){
+  $('billMessage').textContent='এই বারকোডের পণ্য পাওয়া যায়নি।';
+  return;
+ }
+
+ if(Number(item.quantity)<=0){
+  $('billMessage').textContent='এই পণ্যের স্টক নেই।';
+  return;
+ }
+
+ const existing = billCart.find(x=>x.code===code);
+
+ if(existing){
+  if(existing.qty>=Number(item.quantity)){
+   $('billMessage').textContent='পর্যাপ্ত স্টক নেই।';
+   return;
+  }
+  existing.qty++;
+ }else{
+  const p=item.product;
+  const v=item.variant;
+
+  billCart.push({
+   code:code,
+   productId:p.id,
+   name:p.name,
+   size:item.size||'',
+   price:Number(v?v.selling:p.selling),
+   gst:Number(v?v.gst:p.gst)||0,
+   qty:1,
+   discountType:'none',
+   discountValue:0
+  });
+ }
+
+ $('billBarcode').value='';
+ $('billMessage').textContent='পণ্য বিলে যোগ হয়েছে।';
+ renderBillCart();
+}
+
+// Render Billing Cart
+function renderBillCart(){
+ const host=$('billCart');
+ host.replaceChildren();
+
+ if(!billCart.length){
+  host.innerHTML='<tr><td colspan="6" class="empty">এখনও কোনো পণ্য যোগ হয়নি।</td></tr>';
+  $('billSubtotal').textContent='0.00';
+  $('billTax').textContent='0.00';
+  $('billTotal').textContent='0.00';
+  return;
+ }
+
+ let subtotal=0,tax=0,total=0;
+
+ billCart.forEach((item,index)=>{
+  const base=item.qty*item.price;
+  let discount=0;
+
+  if(item.discountType==='percent'){
+   discount=base*Math.min(100,Math.max(0,item.discountValue))/100;
+  }else if(item.discountType==='amount'){
+   discount=Math.min(base,Math.max(0,item.discountValue));
+  }
+
+  const net=Math.max(0,base-discount);
+  const rate=item.gst;
+
+  let itemTax=0,itemTotal=net,itemSubtotal=net;
+
+  if($('billGstMode').value==='inclusive'){
+   itemTax=rate?net*rate/(100+rate):0;
+   itemSubtotal=net-itemTax;
+  }else{
+   itemTax=net*rate/100;
+   itemTotal=net+itemTax;
+  }
+
+  subtotal+=itemSubtotal;
+  tax+=itemTax;
+  total+=itemTotal;
+
+  const tr=document.createElement('tr');
+
+  const name=document.createElement('td');
+  name.textContent=item.name+(item.size?' / '+item.size:'');
+
+  const price=document.createElement('td');
+  price.textContent='₹'+item.price.toFixed(2);
+
+  const qty=document.createElement('td');
+  const qtyInput=document.createElement('input');
+  qtyInput.type='number';
+  qtyInput.min='1';
+  qtyInput.step='1';
+  qtyInput.value=item.qty;
+  qtyInput.style.width='65px';
+
+  qtyInput.addEventListener('change',()=>{
+   const stock=barcodeItems().find(x=>x.code===item.code);
+   const value=Math.max(1,Number(qtyInput.value)||1);
+
+   if(!stock||value>Number(stock.quantity)){
+    alert('পর্যাপ্ত স্টক নেই।');
+    qtyInput.value=item.qty;
+    return;
+   }
+
+   item.qty=value;
+   renderBillCart();
+  });
+
+  qty.appendChild(qtyInput);
+
+  const discountCell=document.createElement('td');
+  const discountSelect=document.createElement('select');
+
+  discountSelect.innerHTML=
+   '<option value="none">নেই</option>'+
+   '<option value="percent">%</option>'+
+   '<option value="amount">₹</option>';
+
+  discountSelect.value=item.discountType;
+
+  const discountInput=document.createElement('input');
+  discountInput.type='number';
+  discountInput.min='0';
+  discountInput.step='0.01';
+  discountInput.placeholder='Discount';
+  discountInput.value=item.discountValue;
+  discountInput.style.width='85px';
+
+  discountSelect.addEventListener('change',()=>{
+   item.discountType=discountSelect.value;
+   renderBillCart();
+  });
+
+  discountInput.addEventListener('change',()=>{
+   item.discountValue=Math.max(0,Number(discountInput.value)||0);
+   renderBillCart();
+  });
+
+  discountCell.append(discountSelect,discountInput);
+
+  const amount=document.createElement('td');
+  amount.textContent='₹'+itemTotal.toFixed(2);
+
+  const action=document.createElement('td');
+  const remove=document.createElement('button');
+  remove.className='danger';
+  remove.textContent='বাদ দিন';
+  remove.onclick=()=>{
+   billCart.splice(index,1);
+   renderBillCart();
+  };
+
+  action.appendChild(remove);
+  tr.append(name,price,qty,discountCell,amount,action);
+  host.appendChild(tr);
+ });
+
+ $('billSubtotal').textContent=subtotal.toFixed(2);
+ $('billTax').textContent=tax.toFixed(2);
+ $('billTotal').textContent=total.toFixed(2);
+}
+
 function saveBill(){
  if(!billCart.length){
   $('billMessage').textContent='বিলে কোনো পণ্য যোগ করা হয়নি।';

@@ -701,6 +701,9 @@ function saveBill(){
    total:itemTotal
   });
  }
+  const overallDiscountPercent=Math.min(100,Math.max(0,Number($('billOverallDiscount').value)||0));
+ const overallDiscountAmount=total*overallDiscountPercent/100;
+ total=Math.max(0,total-overallDiscountAmount);
 
  const now=Date.now();
  const billKey='rupkhothar_bills_v1';
@@ -724,10 +727,13 @@ function saveBill(){
   customer:$('billCustomer').value.trim(),
   gstMode:$('billGstMode').value,
   items:billItems,
-  discount:totalDiscount,
-  subtotal:subtotal,
-  tax:tax,
-  total:total
+itemDiscount:totalDiscount,
+overallDiscountPercent:overallDiscountPercent,
+overallDiscountAmount:overallDiscountAmount,
+discount:totalDiscount+overallDiscountAmount,
+subtotal:subtotal,
+tax:tax,
+total:total
  };
 
  newBills.push(bill);
@@ -750,6 +756,7 @@ function saveBill(){
  }
 
  lastSavedBill=bill;
+ $('billOverallDiscount').value='0';
  billCart=[];
  renderBillCart();
  render();

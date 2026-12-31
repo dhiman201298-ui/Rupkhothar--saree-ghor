@@ -113,7 +113,32 @@
     <h2>সর্বমোট: ₹<span id="billTotal">0.00</span></h2>
 </div>
 
-  <div class="actions">
+   
+<div class="panel" id="billPaymentArea">
+ <h3>Payment / পেমেন্ট</h3>
+
+ <p>জমা দেওয়ার পরিমাণ লিখুন:</p>
+
+ <div class="field">
+  <label>Cash / নগদ (₹)</label>
+  <input id="payCash" type="number" min="0" value="0">
+ </div>
+
+ <div class="field">
+  <label>UPI (₹)</label>
+  <input id="payUPI" type="number" min="0" value="0">
+ </div>
+
+ <div class="field">
+  <label>Bank Transfer (₹)</label>
+  <input id="payBank" type="number" min="0" value="0">
+ </div>
+
+ <p>মোট জমা: ₹<span id="paymentReceived">0.00</span></p>
+ <p>বাকি টাকা: ₹<span id="paymentDue">0.00</span></p>
+</div>
+ <div class="actions">
+
     <button class="primary" id="billSave">বিল সেভ করুন</button>
    <button class="secondary" id="billPrint" type="button">প্রিন্ট বিল</button>
     <button class="secondary" id="billBack">ফিরে যান</button>
@@ -616,7 +641,23 @@ total=Math.max(0,total-overallDiscountAmount);
  $('billTax').textContent=tax.toFixed(2);
  $('billOverallDiscountAmount').textContent=overallDiscountAmount.toFixed(2);
  $('billTotal').textContent=total.toFixed(2);
+ 
+const cash=Number($('payCash').value)||0;
+const upi=Number($('payUPI').value)||0;
+const bank=Number($('payBank').value)||0;
+
+const received=cash+upi+bank;
+const due=total-received;
+
+$('paymentReceived').textContent=received.toFixed(2);
+$('paymentDue').textContent=due.toFixed(2);
+
 }
+ 
+['payCash','payUPI','payBank'].forEach(id=>{
+ $(id).addEventListener('input',renderBillCart);
+});
+
  $('billOverallDiscount').addEventListener('input',renderBillCart); 
 
 function saveBill(){
@@ -704,6 +745,29 @@ function saveBill(){
   const overallDiscountPercent=Math.min(100,Math.max(0,Number($('billOverallDiscount').value)||0));
  const overallDiscountAmount=total*overallDiscountPercent/100;
  total=Math.max(0,total-overallDiscountAmount);
+ 
+const cash=Math.max(0,Number($('payCash').value)||0);
+const upi=Math.max(0,Number($('payUPI').value)||0);
+const bank=Math.max(0,Number($('payBank').value)||0);
+
+const received=cash+upi+bank;
+const due=Math.max(0,total-received);
+
+if(received>total){
+ $('billMessage').textContent='জমার পরিমাণ বিলের মোট টাকার চেয়ে বেশি হতে পারবে না।';
+ return;
+}
+
+const paymentStatus=
+ due===0?'Paid':
+ received===0?'Unpaid':'Partial';
+
+const payments=[];
+
+if(cash>0) payments.push({method:'Cash',amount:cash});
+if(upi>0) payments.push({method:'UPI',amount:upi});
+if(bank>0) payments.push({method:'Bank Transfer',amount:bank});
+
 
  const now=Date.now();
  const billKey='rupkhothar_bills_v1';
@@ -733,7 +797,11 @@ overallDiscountAmount:overallDiscountAmount,
 discount:totalDiscount+overallDiscountAmount,
 subtotal:subtotal,
 tax:tax,
-total:total
+total:total,
+payments:payments,
+received:received,
+due:due,
+paymentStatus:paymentStatus
  };
 
  newBills.push(bill);
@@ -756,6 +824,9 @@ total:total
  }
 
  lastSavedBill=bill;
+ $('payCash').value='0';
+$('payUPI').value='0';
+$('payBank').value='0';
  $('billOverallDiscount').value='0';
  billCart=[];
  renderBillCart();
@@ -919,11 +990,35 @@ function showSalesBillDetail(bill){
 
  const total=document.createElement('h3');
  total.textContent='সর্বমোট: ₹'+Number(bill.total||0).toFixed(2);
+  
+const paymentHeading=document.createElement('h3');
+paymentHeading.textContent='Payment Details / পেমেন্টের বিবরণ';
+host.appendChild(paymentHeading);
+
+const payments=bill.payments||[];
+
+payments.forEach(payment=>{
+ const p=document.createElement('p');
+ p.textContent=payment.method+': ₹'+Number(payment.amount||0).toFixed(2);
+ host.appendChild(p);
+});
+
+const received=document.createElement('p');
+received.textContent='মোট জমা: ₹'+Number(bill.received||0).toFixed(2);
+host.appendChild(received);
+
+const due=document.createElement('p');
+due.textContent='বাকি টাকা: ₹'+Number(bill.due||0).toFixed(2);
+host.appendChild(due);
+
+const status=document.createElement('p');
+status.textContent='Payment Status: '+(bill.paymentStatus||'Unpaid');
+host.appendChild(status);
  host.appendChild(total);
 
  $('salesBillDetail').classList.remove('hidden');
 }
-
+  
 function openSalesHistory(){
  $('productArea').classList.add('hidden');
  $('formArea').classList.add('hidden');

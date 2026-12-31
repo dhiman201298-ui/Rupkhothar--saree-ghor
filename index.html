@@ -501,8 +501,7 @@ function renderBillCart(){
   return;
  }
 
- 
-total=Math.max(0,total-overallDiscountAmount);
+ let subtotal=0,tax=0,total=0;
 
  billCart.forEach((item,index)=>{
   const base=item.qty*item.price;

@@ -207,6 +207,20 @@
     <button class="secondary" id="salesHistoryBack">ফিরে যান</button>
   </div>
   </section>
+ <section id="customerLedgerArea" class="panel hidden">
+  <h2>Customer Ledger / কাস্টমারের খাতা</h2>
+
+  <div class="field">
+    <label>কাস্টমারের নাম খুঁজুন</label>
+    <input id="ledgerSearch" type="text" placeholder="কাস্টমারের নাম লিখুন">
+  </div>
+
+  <div id="customerLedgerList"></div>
+
+  <div class="actions">
+    <button class="secondary" id="ledgerBack">ফিরে যান</button>
+  </div>
+ </section>
 </main>
 <script>
 const KEY='rupkhothar_products_v1', $=id=>document.getElementById(id);let products=[],editingId=null;
@@ -1107,6 +1121,88 @@ $('duePaymentMessage').textContent = '';
  showSalesBillDetail(bill);
  $('duePaymentMessage').textContent = 'পেমেন্ট সফলভাবে সেভ হয়েছে।';
  } 
+
+ function renderCustomerLedger(){
+ const billKey='rupkhothar_bills_v1';
+ const cutoff=Date.now()-(30*24*60*60*1000);
+
+ let bills=[];
+
+ try{
+  bills=JSON.parse(localStorage.getItem(billKey)||'[]');
+  if(!Array.isArray(bills)) bills=[];
+ }catch(e){
+  bills=[];
+ }
+
+ bills=bills.filter(b=>Number(b.timestamp)>cutoff);
+
+ const customers={};
+
+ bills.forEach(bill=>{
+  const name=(bill.customer||'').trim();
+  if(!name) return;
+
+  const key=name.toLowerCase();
+
+  if(!customers[key]){
+   customers[key]={
+    name:name,
+    total:0,
+    received:0,
+    due:0,
+    bills:0
+   };
+  }
+
+  const received=Number(bill.received||0);
+  const due=Number(
+   bill.due??(Number(bill.total||0)-received)
+  );
+
+  customers[key].total+=Number(bill.total||0);
+  customers[key].received+=received;
+  customers[key].due+=due;
+  customers[key].bills++;
+ });
+
+ const host=$('customerLedgerList');
+ host.replaceChildren();
+
+ const search=($('ledgerSearch').value||'').trim().toLowerCase();
+
+ const list=Object.values(customers).filter(c=>
+  c.name.toLowerCase().includes(search)
+ );
+
+ if(!list.length){
+  host.textContent='কোনো কাস্টমারের হিসাব পাওয়া যায়নি।';
+  return;
+ }
+
+ list.forEach(c=>{
+  const box=document.createElement('div');
+  box.className='panel';
+
+  const name=document.createElement('h3');
+  name.textContent=c.name;
+
+  const count=document.createElement('p');
+  count.textContent='মোট বিল: '+c.bills;
+
+  const total=document.createElement('p');
+  total.textContent='মোট কেনাকাটা: ₹'+c.total.toFixed(2);
+
+  const received=document.createElement('p');
+  received.textContent='মোট জমা: ₹'+c.received.toFixed(2);
+
+  const due=document.createElement('h3');
+  due.textContent='মোট বাকি: ₹'+c.due.toFixed(2);
+
+  box.append(name,count,total,received,due);
+  host.appendChild(box);
+ });
+ }
  
 function openSalesHistory(){
  $('productArea').classList.add('hidden');
@@ -1307,5 +1403,19 @@ $('printSalesBill').addEventListener('click',()=>{
  printWindow.focus();
  printWindow.print();
 });
+
+ $('openCustomerLedger').addEventListener('click',()=>{
+ $('salesHistoryArea').classList.add('hidden');
+ $('customerLedgerArea').classList.remove('hidden');
+ renderCustomerLedger();
+});
+
+$('ledgerSearch').addEventListener('input',renderCustomerLedger);
+
+$('ledgerBack').addEventListener('click',()=>{
+ $('customerLedgerArea').classList.add('hidden');
+ $('salesHistoryArea').classList.remove('hidden');
+});
+ 
 render();
 </script></body></html>

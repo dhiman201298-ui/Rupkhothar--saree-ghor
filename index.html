@@ -1184,9 +1184,15 @@ $('duePaymentMessage').textContent = '';
   const box=document.createElement('div');
   box.className='panel';
 
-  const name=document.createElement('h3');
-  name.textContent=c.name;
+const name=document.createElement('h3');
+name.textContent=c.name;
+name.style.cursor='pointer';
+name.style.color='#70243A';
 
+name.addEventListener('click',()=>{
+ openCustomerBills(c.name);
+});
+  
   const count=document.createElement('p');
   count.textContent='মোট বিল: '+c.bills;
 
@@ -1200,6 +1206,58 @@ $('duePaymentMessage').textContent = '';
   due.textContent='মোট বাকি: ₹'+c.due.toFixed(2);
 
   box.append(name,count,total,received,due);
+  host.appendChild(box);
+ });
+ }
+
+ function openCustomerBills(customerName){
+ const billKey='rupkhothar_bills_v1';
+ let bills=[];
+
+ try{
+  bills=JSON.parse(localStorage.getItem(billKey)||'[]');
+  if(!Array.isArray(bills)) bills=[];
+ }catch(e){
+  bills=[];
+ }
+
+ const customerBills=bills.filter(b=>
+  (b.customer||'').trim().toLowerCase()===customerName.trim().toLowerCase()
+ );
+
+ const host=$('customerLedgerList');
+ host.replaceChildren();
+
+ const heading=document.createElement('h3');
+ heading.textContent=customerName+' - বিলের তালিকা';
+ host.appendChild(heading);
+
+ if(!customerBills.length){
+  host.textContent='এই কাস্টমারের কোনো বিল পাওয়া যায়নি।';
+  return;
+ }
+
+ customerBills.forEach(bill=>{
+  const box=document.createElement('div');
+  box.className='panel';
+
+  const info=document.createElement('p');
+  info.textContent='বিল নম্বর: '+bill.id+
+   ' | তারিখ: '+(bill.date||'');
+
+  const amount=document.createElement('p');
+  amount.textContent='মোট: ₹'+Number(bill.total||0).toFixed(2)+
+   ' | বাকি: ₹'+Number(bill.due||0).toFixed(2);
+
+  const openButton=document.createElement('button');
+  openButton.textContent='বিলের বিস্তারিত দেখুন';
+  openButton.addEventListener('click',()=>{
+   $('customerLedgerArea').classList.add('hidden');
+   $('salesHistoryArea').classList.remove('hidden');
+   showSalesBillDetail(bill);
+});
+
+  box.append(info,amount,openButton);
   host.appendChild(box);
  });
  }

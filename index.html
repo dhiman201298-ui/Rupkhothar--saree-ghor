@@ -167,6 +167,29 @@
     <div id="salesBillDetail" class="panel hidden">
   <h2>বিলের বিস্তারিত</h2>
   <div id="salesBillDetailContent"></div>
+     <div id="duePaymentArea" class="panel">
+  <h3>বাকি টাকা জমা নিন</h3>
+
+  <div class="field">
+    <label>Payment Method / পেমেন্টের মাধ্যম</label>
+    <select id="duePaymentMethod">
+      <option value="Cash">Cash / নগদ</option>
+      <option value="UPI">UPI</option>
+      <option value="Bank Transfer">Bank Transfer</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>জমার পরিমাণ (₹)</label>
+    <input id="duePaymentAmount" type="number" min="0.01" step="0.01" placeholder="টাকার পরিমাণ লিখুন">
+  </div>
+
+  <button class="primary" type="button" id="addDuePayment">
+    টাকা জমা করুন
+  </button>
+
+  <p id="duePaymentMessage"></p>
+     </div>
 
   <div class="actions">
     <button class="primary" id="printSalesBill">বিল প্রিন্ট করুন</button>
@@ -889,7 +912,9 @@ function renderSalesHistory(){
  });
 }
  
+ let currentSalesBillId = null;
 function showSalesBillDetail(bill){
+ currentSalesBillId = bill.id;
  const host=$('salesBillDetailContent');
  host.replaceChildren();
 
@@ -1016,9 +1041,67 @@ status.textContent='Payment Status: '+(bill.paymentStatus||'Unpaid');
 host.appendChild(status);
  host.appendChild(total);
 
+ $('duePaymentArea').classList.toggle('hidden', Number(bill.due||0) <= 0);
+$('duePaymentAmount').value = '';
+$('duePaymentMessage').textContent = '';
  $('salesBillDetail').classList.remove('hidden');
 }
-  
+ 
+ function addDuePayment(){
+ const billKey = 'rupkhothar_bills_v1';
+ let bills = [];
+
+ try{
+  bills = JSON.parse(localStorage.getItem(billKey) || '[]');
+  if(!Array.isArray(bills)) bills = [];
+ }catch(e){
+  bills = [];
+ }
+
+ const bill = bills.find(b => b.id === currentSalesBillId);
+
+ if(!bill){
+  $('duePaymentMessage').textContent = 'বিল পাওয়া যায়নি।';
+  return;
+ }
+
+ const received = Number(bill.received || 0);
+ const due = Math.max(0, Number(bill.due ?? (Number(bill.total || 0) - received)));
+ const amount = Number($('duePaymentAmount').value);
+
+ if(!(amount > 0)){
+  $('duePaymentMessage').textContent = 'সঠিক টাকার পরিমাণ লিখুন।';
+  return;
+ }
+
+ if(amount > due){
+  $('duePaymentMessage').textContent = 'বাকি টাকার চেয়ে বেশি জমা নেওয়া যাবে না।';
+  return;
+ }
+
+ if(!Array.isArray(bill.payments)) bill.payments = [];
+
+ bill.payments.push({
+  method: $('duePaymentMethod').value,
+  amount: amount
+ });
+
+ bill.received = received + amount;
+ bill.due = Math.max(0, Number(bill.total || 0) - bill.received);
+ bill.paymentStatus = bill.due === 0 ? 'Paid' : 'Partial';
+
+ try{
+  localStorage.setItem(billKey, JSON.stringify(bills));
+ }catch(e){
+  $('duePaymentMessage').textContent = 'পেমেন্ট সেভ করা যায়নি।';
+  return;
+ }
+
+ renderSalesHistory();
+ showSalesBillDetail(bill);
+ $('duePaymentMessage').textContent = 'পেমেন্ট সফলভাবে সেভ হয়েছে।';
+ } 
+ 
 function openSalesHistory(){
  $('productArea').classList.add('hidden');
  $('formArea').classList.add('hidden');
@@ -1143,6 +1226,7 @@ $('openBilling').addEventListener('click',openBillingPage);
 $('billBack').addEventListener('click',closeBillingPage);
 $('billAdd').addEventListener('click',addBillItem);
 $('billSave').addEventListener('click',saveBill);
+$('addDuePayment').addEventListener('click', addDuePayment);
 $('billPrint').addEventListener('click',()=>{
  if(!lastSavedBill){
   alert('প্রথমে একটি বিল সেভ করুন।');

@@ -151,6 +151,16 @@
   <button class="primary" id="openCustomerLedger">
     Customer Ledger / কাস্টমারের খাতা
   </button>
+
+  <button class="secondary" id="downloadBillBackup">
+    বিলের Backup Download
+  </button>
+
+  <button class="secondary" id="restoreBillBackup">
+    Backup Restore
+  </button>
+
+  <input type="file" id="billBackupFile" accept=".json,application/json" class="hidden">
    </div>
 
   <div style="overflow-x:auto">
@@ -878,6 +888,104 @@ $('payBank').value='0';
  $('billMessage').textContent='বিল সেভ হয়েছে। ডিসকাউন্টসহ বিল সংরক্ষিত হয়েছে এবং স্টক কমেছে।';
 }
 
+ function downloadBillBackup(){
+ const billKey='rupkhothar_bills_v1';
+ let bills=[];
+
+ try{
+  bills=JSON.parse(localStorage.getItem(billKey)||'[]');
+  if(!Array.isArray(bills)) bills=[];
+ }catch(e){
+  alert('বিলের তথ্য পড়া যায়নি।');
+  return;
+ }
+
+ if(!bills.length){
+  alert('Backup করার মতো কোনো বিল নেই।');
+  return;
+ }
+
+ const backup={
+  app:'Rupkhothar Saree Ghor',
+  type:'Sales Bills Backup',
+  createdAt:new Date().toISOString(),
+  bills:bills
+ };
+
+ const blob=new Blob(
+  [JSON.stringify(backup,null,2)],
+  {type:'application/json'}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+
+ link.href=url;
+ link.download='Rupkhothar-Bills-Backup-'+
+  new Date().toISOString().slice(0,10)+'.json';
+
+ link.click();
+ URL.revokeObjectURL(url);
+ }
+
+ function restoreBillBackup(file){
+ const reader=new FileReader();
+
+ reader.onload=function(){
+  try{
+   const backup=JSON.parse(reader.result);
+
+   if(
+    backup.app!=='Rupkhothar Saree Ghor' ||
+    backup.type!=='Sales Bills Backup' ||
+    !Array.isArray(backup.bills)
+   ){
+    alert('সঠিক Backup ফাইল নয়।');
+    return;
+   }
+
+   if(!confirm('Backup-এর বিলগুলি ফিরিয়ে আনবেন?')) return;
+
+   const billKey='rupkhothar_bills_v1';
+   let currentBills=[];
+
+   try{
+    currentBills=JSON.parse(localStorage.getItem(billKey)||'[]');
+    if(!Array.isArray(currentBills)) currentBills=[];
+   }catch(e){
+    currentBills=[];
+   }
+
+   const merged=new Map();
+
+   currentBills.forEach(b=>{
+    merged.set(String(b.id),b);
+   });
+
+   backup.bills.forEach(b=>{
+    if(b.id!==undefined && b.id!==null){
+     if(!merged.has(String(b.id))){
+      merged.set(String(b.id),b);
+     }
+    }
+   });
+
+   localStorage.setItem(
+    billKey,
+    JSON.stringify(Array.from(merged.values()))
+   );
+
+   alert('Backup সফলভাবে Restore হয়েছে।');
+   renderSalesHistory();
+
+  }catch(e){
+   alert('Backup ফাইল পড়া যায়নি।');
+  }
+ };
+
+ reader.readAsText(file);
+ }
+ 
 function renderSalesHistory(){
  const billKey='rupkhothar_bills_v1';
  const cutoff=Date.now()-(30*24*60*60*1000);
@@ -1475,6 +1583,20 @@ $('ledgerSearch').addEventListener('input',renderCustomerLedger);
 $('ledgerBack').addEventListener('click',()=>{
  $('customerLedgerArea').classList.add('hidden');
  $('salesHistoryArea').classList.remove('hidden');
+});
+
+ $('downloadBillBackup').addEventListener('click',downloadBillBackup);
+
+$('restoreBillBackup').addEventListener('click',()=>{
+ $('billBackupFile').click();
+});
+
+$('billBackupFile').addEventListener('change',function(){
+ const file=this.files[0];
+ if(!file) return;
+
+ restoreBillBackup(file);
+ this.value='';
 });
  
 render();

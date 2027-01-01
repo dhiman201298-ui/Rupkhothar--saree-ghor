@@ -891,7 +891,9 @@ function renderSalesHistory(){
   bills=[];
  }
 
- bills=bills.filter(b=>Number(b.timestamp)>cutoff);
+ bills=bills.filter(b=>
+ Number(b.timestamp)>cutoff || Number(b.due||0)>0
+);
  localStorage.setItem(billKey,JSON.stringify(bills));
 
  const host=$('salesHistoryList');

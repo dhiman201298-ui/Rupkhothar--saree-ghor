@@ -19,7 +19,9 @@
 @media(max-width:560px){form{grid-template-columns:1fr}.full,.formbuttons{grid-column:1}.tilegrid{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:12px}th,td{padding:7px 3px}.row-actions button{padding:7px 8px;font-size:12px}}
 </style></head><body>
 <header><h1>Rupkhothar Saree Ghor</h1><p>দোকান পরিচালনা সফটওয়্যার</p></header><main>
-<section id="dashboard" class="panel"><h2>Dashboard</h2><div class="tilegrid"><div class="tile">Products<br><small>পণ্য</small></div><div class="tile">Purchase<br><small>ক্রয়</small></div><div class="tile">Customers<br><small>গ্রাহক</small></div><div class="tile">Sales Billing<br><small>বিক্রয় বিল</small></div><div class="tile">Expenses<br><small>খরচ</small></div><div class="tile">Reports<br><small>রিপোর্ট</small></div><div class="tile">Barcode<br><small>বারকোড</small></div><div class="tile">Settings<br><small>সেটিংস</small></div></div></section>
+<section id="dashboard" class="panel"><h2>Dashboard</h2><div class="tilegrid"><div class="tile">Products<br><small>পণ্য</small></div><div class="tile">Purchase<br><small>ক্রয়</small></div><div class="tile">Customers<br><small>গ্রাহক</small></div><div class="tile">Sales Billing<br><small>বিক্রয় বিল</small></div><div class="tile">Expenses<br><small>খরচ</small></div><button type="button" class="tile" id="openReports">
+Reports<br><small>রিপোর্ট</small>
+</button><div class="tile">Barcode<br><small>বারকোড</small></div><div class="tile">Settings<br><small>সেটিংস</small></div></div></section>
 <section class="panel"><div class="actions"><button class="primary" id="showProducts">Products / পণ্য</button><button class="secondary" id="addButton">+ Add Product / পণ্য যোগ</button><button class="secondary" id="openBarcode">Barcode / বারকোড</button><button class="primary" id="openBilling">Sales Billing / বিক্রয় বিল</button><button class="secondary" id="openSalesHistory">Sales History / পুরোনো বিল</button></div>
 <div id="productArea"><h2>Product List / পণ্যের তালিকা</h2><div class="stat" id="productCount">মোট পণ্য: ০</div><div id="productList" class="empty">এখনও কোনো পণ্য যোগ করা হয়নি।</div></div>
 <div id="formArea" class="hidden"><h2 id="formTitle">নতুন পণ্য যোগ করুন</h2><form id="productForm">
@@ -36,7 +38,21 @@
 <div class="field full"><label for="photo">Product Photo / পণ্যের ছবি <span id="photoRequired">*</span></label><input id="photo" type="file" accept="image/*"><small>নতুন পণ্যে ছবি বাধ্যতামূলক। Edit করার সময় নতুন ছবি না দিলেও আগের ছবি থাকবে।</small></div>
 <div class="field full"><label>Product ID / পণ্য নম্বর</label><input id="productId" readonly></div><div class="field full"><label>Barcode Number / বারকোড নম্বর</label><input id="barcode" readonly></div>
 <div class="formbuttons"><button class="primary" type="submit" id="saveButton">Save Product / সেভ করুন</button><button class="secondary" type="button" id="cancelButton">Cancel / বাতিল</button></div>
-</form></div></section><section id="barcodeArea" class="panel hidden"><h2>Barcode System / বারকোড ব্যবস্থা</h2><div class="barcode-tools no-print"><input id="barcodeScanner" placeholder="বারকোড স্ক্যান করুন বা নম্বর লিখে Enter চাপুন"><button class="primary" id="scanLookup">খুঁজুন</button><button class="secondary" id="printBarcodes">সব বারকোড প্রিন্ট</button><button class="secondary" id="backProducts">পণ্যে ফিরে যান</button></div><div class="camera-box no-print"><div class="barcode-tools"><button class="primary" id="startCamera">📷 ক্যামেরা দিয়ে স্ক্যান</button><button class="secondary" id="stopCamera" disabled>ক্যামেরা বন্ধ</button></div><video id="cameraVideo" playsinline muted class="hidden"></video><div id="cameraHelp" class="camera-help">ক্যামেরা চালু করে বারকোডটি ক্যামেরার সামনে ধরুন। প্রথমবার Camera Permission চাইলে Allow করুন।</div></div><div id="scanResult" class="scan-result no-print">স্ক্যানার সংযুক্ত করে বারকোড স্ক্যান করুন।</div><div id="barcodeList" class="barcode-grid"></div></section>
+</form></div></section><section id="reportsArea" class="panel hidden">
+  <h2>Reports / ব্যবসার রিপোর্ট</h2>
+
+  <div class="actions">
+    <button class="secondary" id="reportsBack">ফিরে যান</button>
+  </div>
+
+  <div class="tilegrid">
+    <div class="tile">Daily Sales<br><small>দৈনিক বিক্রি</small></div>
+    <div class="tile">Monthly Sales<br><small>মাসিক বিক্রি</small></div>
+    <div class="tile">Profit & Loss<br><small>লাভ-ক্ষতি</small></div>
+    <div class="tile">GST Report<br><small>GST রিপোর্ট</small></div>
+    <div class="tile">Business Report<br><small>ব্যবসার হিসাব</small></div>
+  </div>
+</section><section id="barcodeArea" class="panel hidden"><h2>Barcode System / বারকোড ব্যবস্থা</h2><div class="barcode-tools no-print"><input id="barcodeScanner" placeholder="বারকোড স্ক্যান করুন বা নম্বর লিখে Enter চাপুন"><button class="primary" id="scanLookup">খুঁজুন</button><button class="secondary" id="printBarcodes">সব বারকোড প্রিন্ট</button><button class="secondary" id="backProducts">পণ্যে ফিরে যান</button></div><div class="camera-box no-print"><div class="barcode-tools"><button class="primary" id="startCamera">📷 ক্যামেরা দিয়ে স্ক্যান</button><button class="secondary" id="stopCamera" disabled>ক্যামেরা বন্ধ</button></div><video id="cameraVideo" playsinline muted class="hidden"></video><div id="cameraHelp" class="camera-help">ক্যামেরা চালু করে বারকোডটি ক্যামেরার সামনে ধরুন। প্রথমবার Camera Permission চাইলে Allow করুন।</div></div><div id="scanResult" class="scan-result no-print">স্ক্যানার সংযুক্ত করে বারকোড স্ক্যান করুন।</div><div id="barcodeList" class="barcode-grid"></div></section>
 
 
 <!-- Sales Billing / বিক্রয় বিল -->

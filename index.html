@@ -67,7 +67,9 @@ Reports<br><small>রিপোর্ট</small>
 <button type="button" class="tile" id="openMonthlySales">
   Monthly Sales<br><small>মাসিক বিক্রি</small>
 </button>
-    <div class="tile">Profit & Loss<br><small>লাভ-ক্ষতি</small></div>
+    <button type="button" class="tile" id="openProfitLoss">
+  Profit & Loss<br><small>লাভ-ক্ষতি</small>
+    </button>
     <div class="tile">GST Report<br><small>GST রিপোর্ট</small></div>
     <div class="tile">Business Report<br><small>ব্যবসার হিসাব</small></div>
   </div>
@@ -280,6 +282,22 @@ Reports<br><small>রিপোর্ট</small>
 
   <div id="monthlySalesResult" class="panel">
     মাসিক বিক্রির হিসাব এখানে দেখা যাবে।
+  </div>
+ </section>
+ <section id="profitLossArea" class="panel hidden">
+  <h2>Profit & Loss / লাভ-ক্ষতি</h2>
+
+  <div class="actions">
+    <button class="secondary" id="profitLossBack">ফিরে যান</button>
+  </div>
+
+  <div class="field">
+    <label>মাস নির্বাচন করুন</label>
+    <input type="month" id="profitLossMonth">
+  </div>
+
+  <div id="profitLossResult" class="panel">
+    লাভ-ক্ষতির হিসাব এখানে দেখা যাবে।
   </div>
  </section>
 </main>
@@ -1555,6 +1573,15 @@ $('reportsBack').addEventListener('click',()=>{
  $('openMonthlySales').addEventListener('click',()=>{
   $('reportsArea').classList.add('hidden');
   $('monthlySalesArea').classList.remove('hidden');
+});
+ $('openProfitLoss').addEventListener('click',()=>{
+  $('reportsArea').classList.add('hidden');
+  $('profitLossArea').classList.remove('hidden');
+});
+
+$('profitLossBack').addEventListener('click',()=>{
+  $('profitLossArea').classList.add('hidden');
+  $('reportsArea').classList.remove('hidden');
 });
 
 $('monthlySalesBack').addEventListener('click',()=>{

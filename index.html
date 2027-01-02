@@ -40,8 +40,18 @@ Reports<br><small>রিপোর্ট</small>
 <div class="formbuttons"><button class="primary" type="submit" id="saveButton">Save Product / সেভ করুন</button><button class="secondary" type="button" id="cancelButton">Cancel / বাতিল</button></div>
 </form></div></section><section id="dailySalesArea" class="panel hidden">
   <h2>Daily Sales / দৈনিক বিক্রি</h2>
+
   <div class="actions">
     <button class="secondary" id="dailySalesBack">ফিরে যান</button>
+  </div>
+
+  <div class="field">
+    <label>তারিখ নির্বাচন করুন</label>
+    <input type="date" id="dailySalesDate">
+  </div>
+
+  <div id="dailySalesResult" class="panel">
+    দৈনিক বিক্রির হিসাব এখানে দেখা যাবে।
   </div>
 </section><section id="reportsArea" class="panel hidden">
   <h2>Reports / ব্যবসার রিপোর্ট</h2>
@@ -1524,6 +1534,40 @@ $('reportsBack').addEventListener('click',()=>{
   $('reportsArea').classList.add('hidden');
   $('dailySalesArea').classList.remove('hidden');
 });
+ function renderDailySales(){
+  const selectedDate = $('dailySalesDate').value;
+  const result = $('dailySalesResult');
+
+  if(!selectedDate){
+    result.innerHTML = 'প্রথমে একটি তারিখ নির্বাচন করুন।';
+    return;
+  }
+
+  const bills = JSON.parse(localStorage.getItem('rupkhothar_bills_v1') || '[]');
+
+  const dailyBills = bills.filter(bill=>{
+    const billDate = new Date(Number(bill.timestamp));
+    const year = billDate.getFullYear();
+    const month = String(billDate.getMonth()+1).padStart(2,'0');
+    const day = String(billDate.getDate()).padStart(2,'0');
+
+    return `${year}-${month}-${day}` === selectedDate;
+  });
+
+  const totalSales = dailyBills.reduce((sum,bill)=>sum+Number(bill.total||0),0);
+  const totalReceived = dailyBills.reduce((sum,bill)=>sum+Number(bill.received||0),0);
+  const totalDue = dailyBills.reduce((sum,bill)=>sum+Number(bill.due||0),0);
+
+  result.innerHTML = `
+    <h3>দৈনিক বিক্রির হিসাব</h3>
+    <p>মোট বিল: ${dailyBills.length} টি</p>
+    <p>মোট বিক্রি: ₹${totalSales.toFixed(2)}</p>
+    <p>মোট জমা: ₹${totalReceived.toFixed(2)}</p>
+    <p>মোট বাকি: ₹${totalDue.toFixed(2)}</p>
+  `;
+}
+
+$('dailySalesDate').addEventListener('change',renderDailySales);
 
 $('dailySalesBack').addEventListener('click',()=>{
   $('dailySalesArea').classList.add('hidden');

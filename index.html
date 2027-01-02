@@ -64,7 +64,9 @@ Reports<br><small>রিপোর্ট</small>
     <button type="button" class="tile" id="openDailySales">
   Daily Sales<br><small>দৈনিক বিক্রি</small>
     </button>
-    <div class="tile">Monthly Sales<br><small>মাসিক বিক্রি</small></div>
+<button type="button" class="tile" id="openMonthlySales">
+  Monthly Sales<br><small>মাসিক বিক্রি</small>
+</button>
     <div class="tile">Profit & Loss<br><small>লাভ-ক্ষতি</small></div>
     <div class="tile">GST Report<br><small>GST রিপোর্ট</small></div>
     <div class="tile">Business Report<br><small>ব্যবসার হিসাব</small></div>
@@ -262,6 +264,22 @@ Reports<br><small>রিপোর্ট</small>
 
   <div class="actions">
     <button class="secondary" id="ledgerBack">ফিরে যান</button>
+  </div>
+ </section>
+ <section id="monthlySalesArea" class="panel hidden">
+  <h2>Monthly Sales / মাসিক বিক্রি</h2>
+
+  <div class="actions">
+    <button class="secondary" id="monthlySalesBack">ফিরে যান</button>
+  </div>
+
+  <div class="field">
+    <label>মাস নির্বাচন করুন</label>
+    <input type="month" id="monthlySalesMonth">
+  </div>
+
+  <div id="monthlySalesResult" class="panel">
+    মাসিক বিক্রির হিসাব এখানে দেখা যাবে।
   </div>
  </section>
 </main>
@@ -1534,6 +1552,15 @@ $('reportsBack').addEventListener('click',()=>{
   $('reportsArea').classList.add('hidden');
   $('dailySalesArea').classList.remove('hidden');
 });
+ $('openMonthlySales').addEventListener('click',()=>{
+  $('reportsArea').classList.add('hidden');
+  $('monthlySalesArea').classList.remove('hidden');
+});
+
+$('monthlySalesBack').addEventListener('click',()=>{
+  $('monthlySalesArea').classList.add('hidden');
+  $('reportsArea').classList.remove('hidden');
+});
  function renderDailySales(){
   const selectedDate = $('dailySalesDate').value;
   const result = $('dailySalesResult');
@@ -1568,6 +1595,39 @@ $('reportsBack').addEventListener('click',()=>{
 }
 
 $('dailySalesDate').addEventListener('change',renderDailySales);
+ function renderMonthlySales(){
+  const selectedMonth = $('monthlySalesMonth').value;
+  const result = $('monthlySalesResult');
+
+  if(!selectedMonth){
+    result.innerHTML = 'প্রথমে একটি মাস নির্বাচন করুন।';
+    return;
+  }
+
+  const bills = JSON.parse(localStorage.getItem('rupkhothar_bills_v1') || '[]');
+
+  const monthlyBills = bills.filter(bill=>{
+    const billDate = new Date(Number(bill.timestamp));
+    const year = billDate.getFullYear();
+    const month = String(billDate.getMonth()+1).padStart(2,'0');
+
+    return `${year}-${month}` === selectedMonth;
+  });
+
+  const totalSales = monthlyBills.reduce((sum,bill)=>sum+Number(bill.total||0),0);
+  const totalReceived = monthlyBills.reduce((sum,bill)=>sum+Number(bill.received||0),0);
+  const totalDue = monthlyBills.reduce((sum,bill)=>sum+Number(bill.due||0),0);
+
+  result.innerHTML = `
+    <h3>মাসিক বিক্রির হিসাব</h3>
+    <p>মোট বিল: ${monthlyBills.length} টি</p>
+    <p>মোট বিক্রি: ₹${totalSales.toFixed(2)}</p>
+    <p>মোট জমা: ₹${totalReceived.toFixed(2)}</p>
+    <p>মোট বাকি: ₹${totalDue.toFixed(2)}</p>
+  `;
+}
+
+$('monthlySalesMonth').addEventListener('change',renderMonthlySales);
 
 $('dailySalesBack').addEventListener('click',()=>{
   $('dailySalesArea').classList.add('hidden');

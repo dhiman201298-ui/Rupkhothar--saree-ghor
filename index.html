@@ -1656,6 +1656,48 @@ $('dailySalesDate').addEventListener('change',renderDailySales);
 }
 
 $('monthlySalesMonth').addEventListener('change',renderMonthlySales);
+ function renderProfitLoss(){
+  const selectedMonth = $('profitLossMonth').value;
+  const result = $('profitLossResult');
+
+  if(!selectedMonth){
+    result.innerHTML = 'প্রথমে একটি মাস নির্বাচন করুন।';
+    return;
+  }
+
+  const bills = JSON.parse(localStorage.getItem('rupkhothar_bills_v1') || '[]');
+
+  const monthlyBills = bills.filter(bill=>{
+    const billDate = new Date(Number(bill.timestamp));
+    const year = billDate.getFullYear();
+    const month = String(billDate.getMonth()+1).padStart(2,'0');
+
+    return `${year}-${month}` === selectedMonth;
+  });
+
+  let totalSales = 0;
+  let totalCost = 0;
+
+  monthlyBills.forEach(bill=>{
+    totalSales += Number(bill.total || 0);
+
+    (bill.items || []).forEach(item=>{
+      totalCost += Number(item.purchasePrice || 0) * Number(item.qty || 0);
+    });
+  });
+
+  const grossProfit = totalSales - totalCost;
+
+  result.innerHTML = `
+    <h3>মাসিক লাভ-ক্ষতির হিসাব</h3>
+    <p>মোট বিল: ${monthlyBills.length} টি</p>
+    <p>মোট বিক্রি: ₹${totalSales.toFixed(2)}</p>
+    <p>পণ্যের মোট ক্রয়মূল্য: ₹${totalCost.toFixed(2)}</p>
+    <h3>মোট লাভ: ₹${grossProfit.toFixed(2)}</h3>
+  `;
+}
+
+$('profitLossMonth').addEventListener('change',renderProfitLoss);
 
 $('dailySalesBack').addEventListener('click',()=>{
   $('dailySalesArea').classList.add('hidden');

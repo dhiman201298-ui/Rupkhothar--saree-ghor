@@ -855,6 +855,7 @@ function saveBill(){
    size:item.size,
    qty:item.qty,
    price:item.price,
+   purchasePrice:Number(source.purchase||0),
    gst:gstRate,
    discountType:item.discountType||'none',
    discountValue:discountValue,

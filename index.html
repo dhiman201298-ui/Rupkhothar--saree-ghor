@@ -1504,7 +1504,11 @@ $('billStartCamera').addEventListener('click',startBillCamera);
 $('billStopCamera').addEventListener('click',stopBillCamera);
 
 $('openBarcode').addEventListener('click',openBarcodes);$('backProducts').addEventListener('click',showList);$('printBarcodes').addEventListener('click',()=>{renderBarcodes();window.print()});$('scanLookup').addEventListener('click',lookupBarcode);$('startCamera').addEventListener('click',startCameraScan);$('stopCamera').addEventListener('click',stopCameraScan);window.addEventListener('pagehide',stopCameraScan);$('barcodeScanner').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupBarcode();}});
-$('hasVariants').addEventListener('change',()=>{
+$('openReports').addEventListener('click',()=>{
+  $('dashboard').classList.add('hidden');
+  $('reportsArea').classList.remove('hidden');
+});
+ $('hasVariants').addEventListener('change',()=>{
  const on=$('hasVariants').checked;$('variantEditor').classList.toggle('hidden',!on);$('singleSizeWrap').classList.toggle('hidden',on);
  if(on&&!$('variantInputs').children.length)buildVariantInputs([]);
 });
